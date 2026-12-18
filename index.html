@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hola Bonjour</title>
+<meta name="claude:search" content="A Duolingo-style phone app for learning travel French and Spanish for a road trip through France and Spain. Learners pick a profile, follow a winding road of modules, and do short lessons with listening, word tiles, typing and matching, plus role-play chats with Claude and a searchable phrasebook. Bright cobalt and coral, road-sign lettering.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2346d9">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>@font-face{font-family:Overpass;font-weight:400;font-display:swap;src:url(fonts/overpass-latin-400-normal.woff2) format("woff2")}@font-face{font-family:Overpass;font-weight:600;font-display:swap;src:url(fonts/overpass-latin-600-normal.woff2) format("woff2")}@font-face{font-family:Overpass;font-weight:800;font-display:swap;src:url(fonts/overpass-latin-800-normal.woff2) format("woff2")}@font-face{font-family:Overpass;font-weight:900;font-display:swap;src:url(fonts/overpass-latin-900-normal.woff2) format("woff2")}</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1330);--ink:light-dark(#111a36,#eef1ff);--mut:light-dark(#596384,#a6aed3);--blue:light-dark(#2346d9,#4a68ff);--deep:light-dark(#1a36b0,#2846d6);--sky:light-dark(#ebf0ff,#17214a);--line:light-dark(#dde4f6,#27325f);--coral:#ff5a3c;--good:light-dark(#0f9a72,#2fd3a1);--goodbg:light-dark(#dff7ee,#0f3a30);--badbg:light-dark(#ffe6e0,#45201a);--card:light-dark(#ffffff,#131c40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:900}
+.wrap{max-width:600px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff;padding-top:env(safe-area-inset-top)}
+.bar{display:flex;align-items:center;gap:10px;padding:12px 0 10px}
+.who{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:99px;background:rgb(255 255 255/.14);min-height:44px;font-weight:800}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--blue);font-weight:900}
+.sp{flex:1}
+.stat{display:flex;align-items:center;gap:4px;font-weight:800;font-size:17px}
+.stat .fl{color:#ffb4a5}
+.seg{display:flex;background:rgb(0 0 0/.18);border-radius:99px;padding:3px}
+.seg button{display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;font-weight:800;min-height:38px;color:#dfe5ff}
+.seg button[aria-pressed=true]{background:#fff;color:var(--blue)}
+.flag{width:20px;height:14px;border-radius:3px;flex:none;box-shadow:0 0 0 1px rgb(0 0 0/.15)}
+.flag.fr{background:linear-gradient(90deg,#1d3fb8 33%,#fff 33% 66%,#e4283c 66%)}
+.flag.es{background:linear-gradient(#c8102e 25%,#ffc400 25% 75%,#c8102e 75%)}
+</style>
+<header class="top">
+  <div class="wrap bar">
+    <button class="who" id="whoBtn" aria-label="Switch learner and settings"><span class="av" id="av">T</span><span id="whoName">Tommy</span></button>
+    <span class="sp"></span>
+    <span class="stat" title="Day streak"><svg class="i fl" viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-3 2-4 2-7 1.5 1 2.5 2 3 3 .5-2 0-4 0-6z"/></svg><span id="streak">0</span></span>
+    <div class="seg" role="group" aria-label="Language">
+      <button id="lfr" data-lang="fr" aria-pressed="true"><span class="flag fr"></span>FR</button>
+      <button id="les" data-lang="es" aria-pressed="false"><span class="flag es"></span>ES</button>
+    </div>
+  </div>
+</header>
+
+<style>
+.hero{background:var(--blue);color:#fff;padding:6px 0 26px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+.hero h1{font-size:clamp(32px,8vw,46px)}
+.hero p{margin:6px 0 0;color:#dbe2ff}
+.ring{width:84px;height:84px;position:relative;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring b{font-size:20px;font-weight:900;line-height:1}
+.ring small{display:block;font-size:13px;color:#dbe2ff;text-align:center}
+.go{margin-top:16px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--coral);color:#fff;border-radius:16px;padding:14px 18px;min-height:64px;text-align:left;box-shadow:0 5px 0 #c73a20}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #c73a20}
+.go b{display:block;font-size:19px;font-weight:900}.go span{font-size:14px;opacity:.92}
+.route{margin-top:22px;position:relative;height:56px}
+.track{position:absolute;left:8px;right:8px;top:18px;height:6px;border-radius:9px;background:rgb(255 255 255/.22)}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:9px;background:#fff}
+.stops{position:absolute;left:8px;right:8px;top:14px;display:flex;justify-content:space-between}
+.stops span{width:14px;height:14px;border-radius:50%;background:var(--blue);border:3px solid #fff}
+.carpin{position:absolute;top:-2px;transform:translateX(-50%);background:var(--coral);color:#fff;border-radius:10px;padding:4px 6px;display:flex;transition:left .6s}
+.carpin svg{width:22px;height:22px}
+.rlab{position:absolute;left:0;right:0;top:34px;display:flex;justify-content:space-between;font-size:13px;color:#dbe2ff}
+.rlab b{color:#fff}
+</style>
+<main id="views">
+<section id="v-learn" class="view">
+  <div class="hero"><div class="wrap">
+    <div class="hgrid">
+      <div><h1 id="hello">Bonjour, Tommy</h1><p id="hsub">Travel French for the road trip</p></div>
+      <div class="ring" aria-label="Daily goal"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="36" stroke="rgb(255 255 255/.22)" stroke-width="9" fill="none"/><circle id="goalArc" cx="42" cy="42" r="36" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="226" stroke-dashoffset="226"/></svg><div><b id="goalNum">0</b><small id="goalOf">of 30 XP</small></div></div>
+    </div>
+    <button class="go" id="goBtn"><div><b id="goT">Start learning</b><span id="goS"></span></div><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <div class="route" aria-label="Trip progress">
+      <div class="track"><i id="trackFill" style="width:0"></i></div>
+      <div class="stops"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="carpin" id="carPin" style="left:8px"><svg class="i" viewBox="0 0 24 24"><path d="M3 16v-3l2-5h14l2 5v3H3zM3 13h18"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg></div>
+      <div class="rlab"><span>Moreton</span><span id="nextStop"></span><span>Santander</span></div>
+    </div>
+  </div></div>
+
+  <style>
+  .duo{margin:18px auto 0;padding:14px 16px;border:2px solid var(--line);border-radius:16px;display:grid;gap:8px}
+  .duo h3{font-size:16px;font-weight:800}
+  .drow{display:grid;grid-template-columns:52px minmax(0,1fr) 64px;align-items:center;gap:10px;font-weight:700}
+  .dbar{height:12px;border-radius:9px;background:var(--sky);overflow:hidden}.dbar i{display:block;height:100%;background:var(--blue);border-radius:9px}
+  .drow.me .dbar i{background:var(--coral)}
+  .drow span:last-child{text-align:right;color:var(--mut);font-size:14px}
+  .path{list-style:none;margin:26px 0 30px;padding:0;display:grid;gap:26px}
+  .node{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+  .nbtn{position:relative;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--blue) calc(var(--p)*1%),var(--sky) 0);box-shadow:0 5px 0 var(--line)}
+  .nbtn::before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--bg)}
+  .nbtn svg{position:relative;width:30px;height:30px;color:var(--blue)}
+  .node.full .nbtn{background:var(--blue);box-shadow:0 5px 0 var(--deep)}.node.full .nbtn::before{background:var(--blue)}.node.full .nbtn svg{color:#fff}
+  .node.next .nbtn{animation:pulse 1.8s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 5px 0 var(--line),0 0 0 0 rgb(255 90 60/.5)}50%{box-shadow:0 5px 0 var(--line),0 0 0 12px rgb(255 90 60/0)}}
+  .badge{position:absolute;right:-4px;top:-4px;background:var(--coral);color:#fff;border-radius:99px;font-size:13px;font-weight:900;padding:1px 7px;border:2px solid var(--bg)}
+  .nlab{max-width:210px}
+  .nlab b{display:block;font-weight:800;font-size:16px}
+  .nlab span{font-size:13px;color:var(--mut)}
+  .tag{display:inline-block;background:var(--sky);color:var(--blue);border-radius:99px;padding:1px 9px;font-size:13px;font-weight:700;margin-top:2px}
+  .node.next .tag{background:var(--coral);color:#fff}
+  </style>
+  <div class="wrap">
+    <div class="duo" id="duo"></div>
+    <ol class="path" id="path"></ol>
+  </div>
+</section>
+
+<style>
+.vhead{background:var(--sky);padding:20px 0 18px}
+.vhead h2{font-size:clamp(30px,7vw,40px)}
+.vhead p{margin:6px 0 0;color:var(--mut)}
+.tiles{display:grid;gap:12px;margin:18px 0 30px}
+.tile{display:flex;align-items:center;gap:14px;text-align:left;padding:16px;border-radius:16px;border:2px solid var(--line);background:var(--card);min-height:72px;box-shadow:0 4px 0 var(--line)}
+.tile:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
+.tile .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--sky);color:var(--blue);flex:none}
+.tile b{display:block;font-weight:800;font-size:17px}.tile span{color:var(--mut);font-size:14px}
+.tile .n{margin-left:auto;font-weight:900;font-size:22px;color:var(--coral)}
+.note{font-size:14px;color:var(--mut);margin:6px 0 0}
+</style>
+<section id="v-practise" class="view" hidden>
+  <div class="vhead"><div class="wrap"><h2>Practise</h2><p>Keep what you've learned fresh. Little and often works best.</p></div></div>
+  <div class="wrap"><div class="tiles" id="pracTiles"></div><div id="pracStats"></div></div>
+</section>
+
+<section id="v-chat" class="view" hidden>
+  <div class="vhead"><div class="wrap"><h2>Role-play</h2><p id="chatIntro">Real conversations from the route. Claude plays the waiter, mechanic or vet and helps you along.</p></div></div>
+  <div class="wrap"><div class="tiles" id="chatTiles"></div></div>
+</section>
+
+<style>
+.search{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin-top:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.chips button{flex:none;padding:7px 14px;border-radius:99px;border:2px solid var(--line);font-weight:700;font-size:14px;min-height:40px}
+.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.pb h3{font-size:18px;font-weight:800;margin:22px 0 6px;display:flex;align-items:center;gap:8px}
+.pb h3 small{font-size:13px;color:var(--mut);font-weight:600}
+.prow{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+.prow .tg{font-weight:800;font-size:17px;line-height:1.3}
+.prow .en{color:var(--mut);font-size:14px}
+.prow .nt{font-size:13px;color:var(--blue)}
+.ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--blue)}
+.ib.on{color:var(--coral)}.ib.on svg{fill:var(--coral)}
+.empty{padding:30px 0;color:var(--mut);text-align:center}
+</style>
+<section id="v-phrases" class="view" hidden>
+  <div class="vhead"><div class="wrap"><h2>Phrasebook</h2><p>Every phrase, with audio. Handy at the counter, too.</p></div></div>
+  <div class="wrap">
+    <input class="search" id="pbSearch" type="search" placeholder="Search in English or the language" autocomplete="off">
+    <div class="chips" id="pbChips"></div>
+    <div class="pb" id="pbList"></div>
+    <div style="height:30px"></div>
+  </div>
+</section>
+</main>
+
+<style>
+.nav{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;font-size:13px;font-weight:700;color:var(--mut);min-height:58px}
+.nav button[aria-current=page]{color:var(--blue)}
+#views{min-height:calc(100vh - 140px);overflow-x:clip}
+</style>
+<nav class="nav" aria-label="Sections"><div class="wrap">
+  <button data-tab="learn" aria-current="page"><svg class="i" viewBox="0 0 24 24"><path d="M6 21l4-18M18 21L14 3M12 6v2M12 11v2M12 16v2"/></svg>Learn</button>
+  <button data-tab="practise"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0114-5.3L20 9M20 4v5h-5M20 12a8 8 0 01-14 5.3L4 15M4 20v-5h5"/></svg>Practise</button>
+  <button data-tab="chat"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4z"/></svg>Role-play</button>
+  <button data-tab="phrases"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h10a4 4 0 014 4v12H9a4 4 0 01-4-4zM5 16a4 4 0 014-4h10"/></svg>Phrasebook</button>
+</div></nav>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgb(8 12 30/.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.scrim[hidden]{display:none}
+.sheet{background:var(--bg);width:100%;max-width:600px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h2{font-size:28px}
+.shead{display:flex;gap:14px;align-items:center;margin-bottom:8px}
+.shead .ic{width:56px;height:56px;border-radius:16px;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none}
+.sheet p{color:var(--mut);margin:6px 0 14px}
+.lrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;border-radius:14px;border:2px solid var(--line);margin-top:10px;min-height:64px}
+.lrow b{display:block;font-weight:800}.lrow span{font-size:14px;color:var(--mut)}
+.lrow .ck{margin-left:auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--sky);color:var(--blue);flex:none}
+.lrow.done .ck{background:var(--blue);color:#fff}
+.lrow.ai{border-color:var(--coral)}.lrow.ai .ck{background:var(--coral);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 20px;border-radius:14px;font-weight:900;font-size:17px;background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--deep)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--deep)}
+.btn.alt{background:var(--sky);color:var(--blue);box-shadow:0 4px 0 var(--line)}
+.btn.hot{background:var(--coral);box-shadow:0 4px 0 #c73a20}
+.btn[disabled]{background:var(--line);color:var(--mut);box-shadow:none;cursor:default}
+.opt2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 18px}
+.opt2 button{padding:12px;border-radius:12px;border:2px solid var(--line);font-weight:800;min-height:48px}
+.opt2 button[aria-pressed=true]{border-color:var(--blue);background:var(--sky);color:var(--blue)}
+.lbl{font-weight:800;font-size:14px;color:var(--mut);margin-top:6px}
+</style>
+<div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<style>
+.run{position:fixed;inset:0;background:var(--bg);z-index:30;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.run[hidden]{display:none}
+.rtop{display:flex;align-items:center;gap:12px;padding:12px 16px;max-width:640px;width:100%;margin:0 auto}
+.prog{flex:1;height:16px;border-radius:99px;background:var(--sky);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--coral);border-radius:99px;transition:width .3s}
+.rbody{flex:1;overflow:auto;padding:8px 16px 20px;max-width:640px;width:100%;margin:0 auto}
+.ask{font-size:15px;font-weight:800;color:var(--mut);margin:8px 0 12px}
+.big{font-size:clamp(26px,7vw,34px);font-weight:900;line-height:1.15}
+.sub{color:var(--mut);font-size:17px;margin-top:6px}
+.say{display:flex;align-items:center;gap:10px;margin:6px 0 4px}
+.spk{width:56px;height:56px;border-radius:16px;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 4px 0 var(--deep)}
+.spk.sm{width:44px;height:44px;border-radius:12px;background:var(--sky);color:var(--blue);box-shadow:none}
+.spk.playing{background:var(--coral)}
+.listenbig{display:flex;gap:14px;justify-content:center;margin:24px 0}
+.listenbig .spk{width:96px;height:96px;border-radius:26px}.listenbig .spk svg{width:42px;height:42px}
+.opts{display:grid;gap:10px;margin-top:18px}
+.opt{text-align:left;padding:14px 16px;border-radius:14px;border:2px solid var(--line);box-shadow:0 3px 0 var(--line);font-weight:700;font-size:17px;min-height:56px;background:var(--card)}
+.opt[aria-pressed=true]{border-color:var(--blue);background:var(--sky);color:var(--blue);box-shadow:0 3px 0 var(--blue)}
+.opt.ok{border-color:var(--good);background:var(--goodbg);color:var(--good)}
+.opt.no{border-color:var(--coral);background:var(--badbg)}
+.ans{min-height:64px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:10px 0;margin-top:14px}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.tk{padding:9px 14px;border-radius:12px;border:2px solid var(--line);box-shadow:0 3px 0 var(--line);font-weight:800;font-size:17px;background:var(--card);min-height:46px}
+.tk.used{visibility:hidden}
+.typer{width:100%;font:inherit;font-size:18px;font-weight:700;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin-top:16px;resize:none}
+.acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.acc button{min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--line);font-weight:800;font-size:18px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.mgrid .col{display:grid;gap:10px;align-content:start}
+.mt{padding:12px;border-radius:14px;border:2px solid var(--line);box-shadow:0 3px 0 var(--line);font-weight:700;font-size:15px;min-height:64px;background:var(--card);text-align:center}
+.mt[aria-pressed=true]{border-color:var(--blue);background:var(--sky);color:var(--blue)}
+.mt.ok{opacity:.35;border-color:var(--good);pointer-events:none}
+.mt.no{animation:shake .3s;border-color:var(--coral)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.bub{max-width:86%;padding:10px 14px;border-radius:18px;margin:8px 0;font-size:17px;line-height:1.35;display:flex;gap:8px;align-items:flex-start}
+.bub.new{animation:up .2s}
+.bub.t{background:var(--sky);border-bottom-left-radius:6px}
+.bub.y{background:var(--blue);color:#fff;margin-left:auto;border-bottom-right-radius:6px}
+.bub .en{display:block;font-size:14px;opacity:.75;margin-top:3px}
+.bub .mini{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none;background:rgb(0 0 0/.06)}
+.bub.y .mini{background:rgb(255 255 255/.18)}
+.bub .mini svg{width:18px;height:18px}
+.who2{font-size:13px;font-weight:800;color:var(--mut);margin-top:10px}
+.foot{border-top:2px solid var(--line);padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
+.foot .in{max-width:640px;margin:0 auto;display:grid;gap:10px}
+.foot .btn{width:100%}
+.foot.ok{background:var(--goodbg);border-color:transparent}.foot.no{background:var(--badbg);border-color:transparent}
+.fb{display:flex;gap:10px;align-items:flex-start}
+.fb h3{font-size:22px}
+.foot.ok h3{color:var(--good)}.foot.no h3{color:var(--coral)}
+.fb p{margin:2px 0 0;font-weight:700}
+.fb .en{font-weight:400;color:var(--mut);font-size:15px}
+.foot.ok .btn{background:var(--good);box-shadow:0 4px 0 #0a6b4f}
+.foot.no .btn{background:var(--coral);box-shadow:0 4px 0 #c73a20}
+.donebox{text-align:center;padding:30px 0}
+.donebox h2{font-size:clamp(34px,9vw,46px);color:var(--blue)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:24px 0}
+.kpis div{border:2px solid var(--line);border-radius:16px;padding:14px 6px}
+.kpis b{display:block;font-size:28px;font-weight:900;color:var(--coral)}
+.kpis span{font-size:13px;color:var(--mut)}
+.fix{background:light-dark(#fff4d6,#3b3110);color:var(--ink);border-radius:12px;padding:9px 12px;font-size:15px;margin:2px 0 8px auto;max-width:86%}
+.sugs{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.sugs button{flex:none;padding:8px 12px;border-radius:12px;border:2px solid var(--line);font-size:15px;font-weight:700;text-align:left;max-width:260px;min-height:44px;background:var(--card)}
+.sugs button small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.sendrow{display:flex;gap:8px}
+.sendrow input{flex:1;font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.sendrow .btn{width:auto;padding:12px 16px}
+.dots{display:inline-flex;gap:4px;padding:14px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--mut);animation:blink 1s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes blink{50%{opacity:.25}}
+</style>
+<div class="run" id="run" hidden role="dialog" aria-modal="true" aria-label="Lesson">
+  <div class="rtop"><button class="ib" id="runClose" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="prog" id="progWrap"><i id="prog"></i></div><span id="runTitle" style="font-weight:800;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span></div>
+  <div class="rbody" id="rbody"></div>
+  <div class="foot" id="foot"><div class="in" id="footIn"></div></div>
+</div>
+
+<script>
+// Hola Bonjour: lesson content.
+// Phrase: [target, english, note?, speechLang?]  Variant by person: V(tommyText, suseText, english, suseEnglish?)
+// Dialogue line: ["t"|"y", target, english]  ("t" = them, "y" = you), or ["y", V(...)]
+const V = (t, s, en, ens) => ({ t: [t, en], s: [s, ens || en] });
+
+const MODS = [
+{
+  id: "basics", n: "Basics & politeness", place: "Calais", ic: "hand",
+  blurb: "Hello, please, thank you, sorry, prices, and what to say when you're lost for words.",
+  fr: {
+    p: [
+      ["Bonjour !", "Hello! / Good morning!"],
+      ["Bonsoir !", "Good evening!"],
+      ["S'il vous plaît.", "Please."],
+      ["Merci beaucoup.", "Thank you very much."],
+      ["Excusez-moi.", "Excuse me."],
+      V("Pardon, je suis désolé.", "Pardon, je suis désolée.", "Sorry, I'm sorry."),
+      ["Vous parlez anglais ?", "Do you speak English?"],
+      ["Je ne comprends pas.", "I don't understand."],
+      ["Vous pouvez répéter, s'il vous plaît ?", "Can you say that again, please?"],
+      ["Plus lentement, s'il vous plaît.", "More slowly, please."],
+      ["C'est combien ?", "How much is it?"],
+      ["Deux cafés, s'il vous plaît.", "Two coffees, please."],
+      ["Au revoir, bonne journée !", "Goodbye, have a nice day!"]
+    ],
+    s: [
+      ["Salut, ça va ?", "Hi, how's it going?", "Casual, for friends and people your age"],
+      ["Ça va bien, et toi ?", "I'm good, and you?", "The usual reply"],
+      ["De rien.", "You're welcome."],
+      ["Pas de quoi.", "No worries / don't mention it."]
+    ],
+    d: { at: "A café in Calais", l: [
+      ["t", "Bonjour ! Qu'est-ce que je vous sers ?", "Hello! What can I get you?"],
+      ["y", "Bonjour ! Un café et un thé, s'il vous plaît.", "Hello! A coffee and a tea, please."],
+      ["t", "Sur place ou à emporter ?", "To have here or to take away?"],
+      ["y", "Sur place. C'est combien ?", "Here, please. How much is it?"],
+      ["t", "Cinq euros vingt, s'il vous plaît.", "Five euros twenty, please."],
+      ["y", "Voilà. Merci beaucoup !", "Here you go. Thanks very much!"],
+      ["t", "Merci à vous, bonne journée !", "Thank you, have a nice day!"]
+    ]},
+    rp: { at: "A café in Calais", role: "a friendly waiter in a café near the port in Calais", goal: "Order two drinks, ask the price and pay." }
+  },
+  es: {
+    p: [
+      ["¡Hola, buenos días!", "Hello, good morning!"],
+      ["¡Buenas tardes!", "Good afternoon! / Good evening!"],
+      ["Por favor.", "Please."],
+      ["Muchas gracias.", "Thank you very much."],
+      ["Perdone.", "Excuse me."],
+      ["Lo siento.", "I'm sorry."],
+      ["¿Habla inglés?", "Do you speak English?"],
+      ["No entiendo.", "I don't understand."],
+      ["¿Puede repetir, por favor?", "Can you say that again, please?"],
+      ["Más despacio, por favor.", "More slowly, please."],
+      ["¿Cuánto es?", "How much is it?"],
+      ["Dos cafés con leche, por favor.", "Two white coffees, please."],
+      ["¡Adiós, hasta luego!", "Bye, see you later!"]
+    ],
+    s: [
+      ["¡Hola! ¿Qué tal?", "Hi! How's it going?", "Casual, used with everyone"],
+      ["Bien, ¿y tú?", "Good, and you?", "The usual reply"],
+      ["De nada.", "You're welcome."],
+      ["Vale.", "OK.", "You'll hear it constantly in Spain"]
+    ],
+    d: { at: "A café in Valencia", l: [
+      ["t", "¡Hola, buenos días! ¿Qué le pongo?", "Hello, good morning! What can I get you?"],
+      ["y", "Buenos días. Un café con leche y un cruasán, por favor.", "Good morning. A white coffee and a croissant, please."],
+      ["t", "¿Para tomar aquí o para llevar?", "To have here or to take away?"],
+      ["y", "Para tomar aquí. ¿Cuánto es?", "To have here. How much is it?"],
+      ["t", "Son tres euros con cincuenta.", "That's three euros fifty."],
+      ["y", "Aquí tiene. ¡Muchas gracias!", "Here you are. Thanks very much!"],
+      ["t", "A usted. ¡Hasta luego!", "Thank you. See you!"]
+    ]},
+    rp: { at: "A café in Valencia", role: "a cheerful waiter in a busy café in central Valencia", goal: "Order a coffee and something to eat, ask the price and pay." }
+  }
+},
+{
+  id: "smalltalk", n: "Small talk", place: "Boussac", ic: "chat",
+  blurb: "Who you are, where you're from, the trip, Poppy, family and the weather.",
+  fr: {
+    p: [
+      V("Je m'appelle Tommy.", "Je m'appelle Suse.", "My name's Tommy.", "My name's Suse."),
+      V("Je suis anglais.", "Je suis anglaise.", "I'm English."),
+      ["On habite dans les Cotswolds, en Angleterre.", "We live in the Cotswolds, in England."],
+      V("Voici ma femme, Suse.", "Voici mon mari, Tommy.", "This is my wife, Suse.", "This is my husband, Tommy."),
+      ["On fait un road trip jusqu'en Espagne.", "We're doing a road trip down to Spain."],
+      V("Mon père habite à Boussac.", "Le père de mon mari habite à Boussac.", "My dad lives in Boussac.", "My husband's dad lives in Boussac."),
+      ["Elle s'appelle Poppy, c'est une chienne.", "She's called Poppy, she's a (girl) dog."],
+      ["Elle a trois ans.", "She's three."],
+      V("Enchanté.", "Enchantée.", "Nice to meet you."),
+      ["Il fait beau aujourd'hui !", "It's lovely weather today!"],
+      ["Il fait froid, non ?", "It's cold, isn't it?"],
+      ["Je parle un petit peu français.", "I speak a little bit of French."],
+      ["Vous êtes d'ici ?", "Are you from here?"]
+    ],
+    s: [
+      ["Ça marche !", "Sounds good! / Deal!"],
+      ["C'est nickel !", "That's spot on!"],
+      ["Trop bien !", "Brilliant!"],
+      ["Il est sympa.", "He's nice.", "Sympa = friendly, nice"]
+    ],
+    d: { at: "Meeting a neighbour in Boussac", l: [
+      ["t", "Bonjour ! Vous êtes en vacances ?", "Hello! Are you on holiday?"],
+      ["y", "Oui, on rend visite à la famille.", "Yes, we're visiting family."],
+      ["t", "Ah, très bien ! Vous venez d'où ?", "Oh, lovely! Where are you from?"],
+      ["y", "D'Angleterre, des Cotswolds.", "From England, the Cotswolds."],
+      ["t", "Elle est mignonne, votre chienne ! Elle s'appelle comment ?", "Your dog's sweet! What's she called?"],
+      ["y", "Elle s'appelle Poppy. Elle a trois ans.", "She's called Poppy. She's three."],
+      ["t", "Bon séjour à Boussac !", "Enjoy your stay in Boussac!"]
+    ]},
+    rp: { at: "A neighbour in Boussac", role: "a chatty retired neighbour on the street in Boussac, a small town in central France", goal: "Introduce yourselves, explain the trip and who you're visiting, and talk about Poppy." }
+  },
+  es: {
+    p: [
+      V("Me llamo Tommy.", "Me llamo Suse.", "My name's Tommy.", "My name's Suse."),
+      V("Soy inglés.", "Soy inglesa.", "I'm English."),
+      ["Vivimos en los Cotswolds, en Inglaterra.", "We live in the Cotswolds, in England."],
+      V("Esta es mi mujer, Suse.", "Este es mi marido, Tommy.", "This is my wife, Suse.", "This is my husband, Tommy."),
+      ["Estamos de viaje por Francia y España.", "We're on a trip through France and Spain."],
+      V("Mis suegros viven en Valencia.", "Mis padres viven en Valencia.", "My in-laws live in Valencia.", "My parents live in Valencia."),
+      ["Se llama Poppy, es una perrita.", "She's called Poppy, she's a little dog."],
+      ["Tiene tres años.", "She's three."],
+      V("Encantado.", "Encantada.", "Nice to meet you."),
+      ["¡Hace muy buen tiempo!", "The weather's lovely!"],
+      ["¡Qué calor hace!", "It's so hot!"],
+      ["Hablo un poco de español.", "I speak a bit of Spanish."],
+      ["¿Usted es de aquí?", "Are you from here?"]
+    ],
+    s: [
+      ["¡Qué guay!", "How cool!"],
+      ["¡Venga!", "Come on! / Right then!", "Also used to say bye: ¡venga, hasta luego!"],
+      ["Son muy majos.", "They're really nice.", "Majo/maja = nice, lovely (people)"],
+      ["¡Qué bien!", "Great! / How lovely!"]
+    ],
+    d: { at: "In the lift in Valencia", l: [
+      ["t", "¡Buenas! ¿Venís a ver a los vecinos del ático?", "Hi! Are you here to see the top-floor neighbours?"],
+      ["y", V("Sí, son mis suegros.", "Sí, son mis padres.", "Yes, they're my in-laws.", "Yes, they're my parents.")],
+      ["t", "¡Qué bien! ¿Y cuánto tiempo os quedáis?", "Lovely! And how long are you staying?"],
+      ["y", "Dos semanas, más o menos.", "Two weeks, more or less."],
+      ["t", "¡Ay, qué perrita más mona!", "Oh, what a cute little dog!"],
+      ["y", "Gracias, se llama Poppy.", "Thanks, she's called Poppy."],
+      ["t", "¡Pues bienvenidos a Valencia!", "Well, welcome to Valencia!"]
+    ]},
+    rp: { at: "A neighbour in Valencia", role: "a friendly neighbour of Suse's parents, chatting in the lift of their apartment building in central Valencia", goal: "Say who you are, who you're visiting, how long you're staying, and chat about Poppy and the weather." }
+  }
+},
+{
+  id: "ferries", n: "Le Shuttle & ferries", place: "Santander", ic: "ship",
+  blurb: "Check-in, travelling with Poppy, lanes, delays and boarding. The ferry home from Santander is the big one.",
+  fr: {
+    p: [
+      ["Voici notre réservation.", "Here's our booking."],
+      ["On a réservé en ligne.", "We booked online."],
+      ["On voyage avec notre chienne.", "We're travelling with our dog."],
+      ["Voici les papiers de la chienne.", "Here are the dog's papers."],
+      ["Où est l'accueil pour les animaux ?", "Where's pet reception?"],
+      ["Quelle file, s'il vous plaît ?", "Which lane, please?"],
+      ["Le départ est à quelle heure ?", "What time is departure?"],
+      ["Il y a du retard ?", "Is there a delay?"],
+      ["On a raté notre départ.", "We've missed our departure."],
+      ["Le prochain départ est à quelle heure ?", "What time's the next departure?"],
+      ["On peut rester dans la voiture ?", "Can we stay in the car?"],
+      ["Où sont les toilettes ?", "Where are the toilets?"]
+    ],
+    s: [
+      ["Pas de souci.", "No worries."],
+      ["C'est parti !", "Here we go!"],
+      ["On y va ?", "Shall we go?"]
+    ],
+    d: { at: "Check-in at the terminal", l: [
+      ["t", "Bonjour, votre réservation, s'il vous plaît.", "Hello, your booking, please."],
+      ["y", V("Voilà. On a un peu de retard, désolé.", "Voilà. On a un peu de retard, désolée.", "Here you go. We're running a bit late, sorry.")],
+      ["t", "Pas de souci. Vous voyagez avec un animal ?", "No problem. Are you travelling with an animal?"],
+      ["y", "Oui, notre chienne. Voici ses papiers.", "Yes, our dog. Here are her papers."],
+      ["t", "Parfait. Prenez la file numéro six.", "Perfect. Take lane number six."],
+      ["y", "Le départ est à quelle heure ?", "What time is departure?"],
+      ["t", "Dans quarante minutes environ. Bon voyage !", "In about forty minutes. Have a good trip!"]
+    ]},
+    rp: { at: "Terminal check-in", role: "a member of staff at a cross-Channel check-in booth in Calais", goal: "Show your booking, explain you're travelling with your dog, find out your lane and the departure time." }
+  },
+  es: {
+    p: [
+      ["¿Dónde se embarca para el ferry de Plymouth?", "Where do you board for the Plymouth ferry?"],
+      ["Tenemos una reserva a nombre de Parker.", "We've got a booking under the name Parker."],
+      ["Viajamos con nuestra perra.", "We're travelling with our dog."],
+      ["Aquí están los documentos de la perra.", "Here are the dog's documents."],
+      ["¿Dónde está la zona para perros?", "Where's the dog area?"],
+      ["¿A qué hora empieza el embarque?", "What time does boarding start?"],
+      ["¿Hay retraso?", "Is there a delay?"],
+      ["¿Cuál es nuestro carril?", "Which is our lane?"],
+      ["Tenemos un camarote.", "We've got a cabin."],
+      ["¿Dónde está el control de pasaportes?", "Where's passport control?"],
+      ["¿Puedo sacar a la perra antes de embarcar?", "Can I take the dog out before boarding?"],
+      ["¿Cuánto dura la travesía?", "How long is the crossing?"],
+      ["¿Dónde están los aseos?", "Where are the toilets?"]
+    ],
+    s: [
+      ["No pasa nada.", "No worries / it's fine."],
+      ["¡Vamos!", "Let's go!"],
+      ["¡Menos mal!", "Thank goodness!"]
+    ],
+    d: { at: "Ferry check-in at Santander", l: [
+      ["t", "Buenos días. ¿Su reserva, por favor?", "Good morning. Your booking, please?"],
+      ["y", "Sí, a nombre de Parker. Viajamos con nuestra perra.", "Yes, under Parker. We're travelling with our dog."],
+      ["t", "Muy bien. ¿Tienen los documentos de la perra?", "Very good. Have you got the dog's documents?"],
+      ["y", "Sí, aquí están.", "Yes, here they are."],
+      ["t", "Perfecto. Pongan esto en el espejo y vayan al carril tres.", "Perfect. Hang this on the mirror and go to lane three."],
+      ["y", "¿A qué hora empieza el embarque?", "What time does boarding start?"],
+      ["t", "Dentro de una hora, más o menos. ¡Buen viaje!", "In about an hour. Have a good trip!"]
+    ]},
+    rp: { at: "Santander ferry check-in", role: "a check-in agent at the Santander ferry terminal, for the ferry to Plymouth", goal: "Give your booking name, explain you have a dog and a cabin, find your lane and when boarding starts." }
+  }
+},
+{
+  id: "road", n: "On the road", place: "Narbonne", ic: "car",
+  blurb: "Fuel, paying, parking, directions and traffic on the long drive south.",
+  fr: {
+    p: [
+      ["Le plein, s'il vous plaît.", "Fill it up, please."],
+      ["C'est du gazole.", "It's diesel."],
+      ["La pompe numéro quatre.", "Pump number four."],
+      ["Je paie par carte.", "I'm paying by card."],
+      ["Ma carte ne marche pas au péage.", "My card isn't working at the toll."],
+      ["C'est la bonne route pour Boussac ?", "Is this the right road for Boussac?"],
+      ["On peut se garer ici ?", "Can we park here?"],
+      ["Où est le parking le plus proche ?", "Where's the nearest car park?"],
+      ["C'est payant ?", "Do you have to pay?"],
+      ["Tout droit, puis à gauche.", "Straight on, then left."],
+      ["À droite au rond-point.", "Right at the roundabout."],
+      ["Il y a une aire de repos près d'ici ?", "Is there a rest area near here?"],
+      ["Il y a des bouchons.", "There's traffic."]
+    ],
+    s: [
+      ["La bagnole", "The car", "Slang, like 'motor'"],
+      ["Un bouchon", "A traffic jam", "Literally 'a cork'"],
+      ["Allez hop, on y va !", "Right, off we go!"]
+    ],
+    d: { at: "Paying for fuel", l: [
+      ["t", "Bonjour, c'est pour quelle pompe ?", "Hello, which pump is it?"],
+      ["y", "La pompe numéro quatre, s'il vous plaît.", "Pump number four, please."],
+      ["t", "Ça fait quatre-vingt-cinq euros.", "That's eighty-five euros."],
+      ["y", "Je paie par carte. C'est la bonne route pour Narbonne ?", "I'm paying by card. Is this the right road for Narbonne?"],
+      ["t", "Oui, restez sur l'autoroute, c'est tout droit.", "Yes, stay on the motorway, it's straight on."],
+      ["y", "Merci ! Il y a des bouchons ?", "Thanks! Is there much traffic?"],
+      ["t", "Un peu vers Béziers. Bonne route !", "A bit near Béziers. Safe journey!"]
+    ]},
+    rp: { at: "A motorway services", role: "the cashier at a motorway petrol station in the south of France", goal: "Pay for diesel at your pump, ask if you're on the right road for Narbonne, and ask about traffic." }
+  },
+  es: {
+    p: [
+      ["Lleno, por favor.", "Fill it up, please."],
+      ["Es diésel.", "It's diesel."],
+      ["El surtidor número cuatro.", "Pump number four."],
+      ["Pago con tarjeta.", "I'm paying by card."],
+      ["¿Dónde puedo aparcar?", "Where can I park?"],
+      ["¿Se puede aparcar aquí?", "Can you park here?"],
+      ["¿Hay un parking cerca?", "Is there a car park nearby?"],
+      ["¿Es de pago?", "Do you have to pay?"],
+      ["¿Es esta la carretera para Logroño?", "Is this the road for Logroño?"],
+      ["Todo recto y luego a la izquierda.", "Straight on and then left."],
+      ["A la derecha en la rotonda.", "Right at the roundabout."],
+      ["¿Hay un área de servicio cerca?", "Is there a services nearby?"],
+      ["Hay mucho tráfico.", "There's a lot of traffic."]
+    ],
+    s: [
+      ["Un atasco", "A traffic jam"],
+      ["Echar gasolina", "To fill up", "Even for diesel, people say it"],
+      ["¡Ojo!", "Watch out!", "Literally 'eye!'"]
+    ],
+    d: { at: "Parking in Logroño", l: [
+      ["y", "Perdone, ¿se puede aparcar aquí?", "Excuse me, can you park here?"],
+      ["t", "Aquí no, es solo para residentes.", "Not here, it's residents only."],
+      ["y", "¿Hay un parking cerca?", "Is there a car park nearby?"],
+      ["t", "Sí, todo recto y luego a la derecha, al lado de la plaza.", "Yes, straight on then right, next to the square."],
+      ["y", "¿Es de pago?", "Do you have to pay?"],
+      ["t", "Sí, pero no es caro. Unos dos euros la hora.", "Yes, but it's not dear. About two euros an hour."],
+      ["y", "¡Muchas gracias!", "Thanks very much!"]
+    ]},
+    rp: { at: "Parking in Logroño", role: "a local walking past in the centre of Logroño, in La Rioja", goal: "Ask where you can park, whether you have to pay, and how to get to the old town." }
+  }
+},
+{
+  id: "garage", n: "Garages & breakdowns", place: "A75", ic: "wrench",
+  blurb: "Warning lights, flat tyres, tow trucks, and how long and how much.",
+  fr: {
+    p: [
+      ["Ma voiture est en panne.", "My car's broken down."],
+      ["Un voyant s'est allumé.", "A warning light has come on."],
+      ["J'ai un pneu crevé.", "I've got a flat tyre."],
+      ["Le moteur fait un bruit bizarre.", "The engine's making a strange noise."],
+      ["Vous pouvez regarder, s'il vous plaît ?", "Can you have a look, please?"],
+      ["C'est grave ?", "Is it serious?"],
+      ["Ça va prendre combien de temps ?", "How long will it take?"],
+      ["Ça va coûter combien ?", "How much will it cost?"],
+      ["J'ai besoin d'une dépanneuse.", "I need a tow truck."],
+      ["On est sur l'autoroute, près de la sortie trente.", "We're on the motorway, near exit thirty."],
+      ["J'ai une assurance dépannage.", "I've got breakdown cover."],
+      ["Vous avez la pièce ?", "Have you got the part?"],
+      ["On peut repartir aujourd'hui ?", "Can we get going again today?"]
+    ],
+    s: [
+      ["C'est galère !", "What a pain!"],
+      ["Oh là là !", "Oh dear!"],
+      ["Ça roule !", "All good!", "Literally 'it rolls'"]
+    ],
+    d: { at: "A garage near Narbonne", l: [
+      ["y", "Bonjour, un voyant s'est allumé sur l'autoroute.", "Hello, a warning light came on on the motorway."],
+      ["t", "D'accord. Quel voyant ? Le moteur ?", "OK. Which light? The engine one?"],
+      ["y", "Oui, et le moteur fait un bruit bizarre.", "Yes, and the engine's making a strange noise."],
+      ["t", "Je vais regarder. Laissez-moi les clés.", "I'll have a look. Leave me the keys."],
+      ["y", "Ça va prendre combien de temps ?", "How long will it take?"],
+      ["t", "Une heure, à peu près. Ce n'est pas grave, je pense.", "About an hour. It's not serious, I think."],
+      ["y", "Super, merci ! On revient à midi.", "Great, thanks! We'll come back at midday."]
+    ]},
+    rp: { at: "A garage near Narbonne", role: "a mechanic at a small garage near Narbonne", goal: "Explain the warning light and the noise, and find out how serious it is, how long it'll take and the cost." }
+  },
+  es: {
+    p: [
+      ["Mi coche se ha averiado.", "My car's broken down."],
+      ["Se ha encendido una luz en el salpicadero.", "A light has come on on the dashboard."],
+      ["Tengo una rueda pinchada.", "I've got a flat tyre."],
+      ["El motor hace un ruido raro.", "The engine's making a strange noise."],
+      ["¿Puede echarle un vistazo?", "Can you have a look at it?"],
+      ["¿Es grave?", "Is it serious?"],
+      ["¿Cuánto tiempo va a tardar?", "How long will it take?"],
+      ["¿Cuánto va a costar?", "How much will it cost?"],
+      ["Necesito una grúa.", "I need a tow truck."],
+      ["Estamos en la autovía, cerca de la salida treinta.", "We're on the motorway, near exit thirty."],
+      ["Tengo seguro de asistencia en carretera.", "I've got breakdown cover."],
+      ["¿Tienen la pieza?", "Have you got the part?"],
+      ["¿Podemos seguir hoy?", "Can we carry on today?"]
+    ],
+    s: [
+      ["¡Qué rollo!", "What a drag!"],
+      ["¡Madre mía!", "Oh my goodness!"],
+      ["No te preocupes.", "Don't worry."]
+    ],
+    d: { at: "Calling breakdown cover", l: [
+      ["t", "Asistencia en carretera, buenos días. ¿En qué puedo ayudarle?", "Roadside assistance, good morning. How can I help?"],
+      ["y", "Hola, tengo una rueda pinchada.", "Hello, I've got a flat tyre."],
+      ["t", "¿Dónde están exactamente?", "Where are you exactly?"],
+      ["y", "En la autovía, cerca de la salida treinta, dirección Valencia.", "On the motorway, near exit thirty, heading for Valencia."],
+      ["t", "¿Están en un lugar seguro?", "Are you somewhere safe?"],
+      ["y", "Sí, estamos detrás de la barrera, con la perra.", "Yes, we're behind the barrier, with the dog."],
+      ["t", "Muy bien. La grúa llega en cuarenta minutos.", "Very good. The tow truck will be there in forty minutes."]
+    ]},
+    rp: { at: "Breakdown call near Valencia", role: "an operator on the phone for a Spanish roadside assistance service", goal: "Explain the problem, say where you are, confirm you're safe, and find out when help will arrive." }
+  }
+},
+{
+  id: "eating", n: "Eating out", place: "Logroño", ic: "fork",
+  blurb: "Tables, terraces, ordering, wine, water for Poppy, and the bill.",
+  fr: {
+    p: [
+      ["Une table pour deux, s'il vous plaît.", "A table for two, please."],
+      ["On a une chienne, c'est possible ?", "We've got a dog, is that OK?"],
+      ["On peut s'asseoir en terrasse ?", "Can we sit outside?"],
+      ["La carte, s'il vous plaît.", "The menu, please."],
+      ["Qu'est-ce que vous recommandez ?", "What do you recommend?"],
+      ["Je vais prendre le menu du jour.", "I'll have the set menu of the day."],
+      ["Un pichet de vin rouge, s'il vous plaît.", "A jug of red wine, please."],
+      ["Une carafe d'eau, s'il vous plaît.", "A jug of tap water, please."],
+      ["Un peu d'eau pour la chienne ?", "A bit of water for the dog?"],
+      ["C'est délicieux !", "It's delicious!"],
+      ["L'addition, s'il vous plaît.", "The bill, please."],
+      ["On peut payer par carte ?", "Can we pay by card?"],
+      ["Vous servez jusqu'à quelle heure ?", "What time do you serve until?"]
+    ],
+    s: [
+      ["Bon app' !", "Enjoy your meal!", "Short for bon appétit"],
+      ["Santé !", "Cheers!"],
+      ["Un petit café ?", "A quick coffee?", "Petit makes anything sound friendlier"]
+    ],
+    d: { at: "A brasserie in Narbonne", l: [
+      ["t", "Bonsoir ! Vous êtes combien ?", "Good evening! How many of you?"],
+      ["y", "Deux, et une chienne. On peut s'asseoir en terrasse ?", "Two, and a dog. Can we sit outside?"],
+      ["t", "Bien sûr. Voici la carte.", "Of course. Here's the menu."],
+      ["y", "Qu'est-ce que vous recommandez ?", "What do you recommend?"],
+      ["t", "Le cassoulet est très bon, c'est la spécialité.", "The cassoulet's very good, it's the speciality."],
+      ["y", "Parfait, deux cassoulets et un pichet de vin rouge.", "Perfect, two cassoulets and a jug of red wine."],
+      ["t", "Très bien. Et un peu d'eau pour la chienne ?", "Very good. And some water for the dog?"]
+    ]},
+    rp: { at: "A brasserie in Narbonne", role: "a waiter at a brasserie terrace in Narbonne", goal: "Get a table outside with Poppy, ask for a recommendation, order food and wine, then ask for the bill." }
+  },
+  es: {
+    p: [
+      ["Una mesa para dos, por favor.", "A table for two, please."],
+      ["Tenemos una perra, ¿se puede?", "We've got a dog, is that OK?"],
+      ["¿Podemos sentarnos en la terraza?", "Can we sit on the terrace?"],
+      ["La carta, por favor.", "The menu, please."],
+      ["¿Qué nos recomienda?", "What do you recommend?"],
+      ["Para mí, el menú del día.", "For me, the set menu."],
+      ["Una botella de vino tinto de la casa.", "A bottle of the house red."],
+      ["Una jarra de agua, por favor.", "A jug of water, please."],
+      ["Unas tapas para compartir.", "Some tapas to share."],
+      ["¡Está buenísimo!", "It's delicious!"],
+      ["La cuenta, por favor.", "The bill, please."],
+      ["¿Puedo pagar con tarjeta?", "Can I pay by card?"],
+      ["¿Hasta qué hora sirven la cena?", "What time do you serve dinner until?"]
+    ],
+    s: [
+      ["Una caña", "A small draught beer"],
+      ["¡Que aproveche!", "Enjoy your meal!"],
+      ["¡Salud!", "Cheers!"],
+      ["Ir de tapeo", "To go out for tapas"]
+    ],
+    d: { at: "A tapas bar on Calle Laurel, Logroño", l: [
+      ["t", "¡Hola! ¿Qué os pongo?", "Hi! What can I get you?"],
+      ["y", "Una caña y una copa de Rioja, por favor.", "A small beer and a glass of Rioja, please."],
+      ["t", "¿Algo para picar?", "Anything to nibble on?"],
+      ["y", "¿Qué nos recomienda?", "What do you recommend?"],
+      ["t", "Los champiñones a la plancha. Son la especialidad de la casa.", "The grilled mushrooms. They're the house speciality."],
+      ["y", "Vale, una ración. ¿Tiene un poco de agua para la perra?", "OK, a portion. Have you got a little water for the dog?"],
+      ["t", "¡Claro que sí! ¡Que aproveche!", "Of course! Enjoy!"]
+    ]},
+    rp: { at: "Tapas in Logroño", role: "a busy barman in a tapas bar on Calle Laurel in Logroño", goal: "Order drinks and a couple of tapas, ask for a recommendation, ask about the dog, and pay." }
+  }
+},
+{
+  id: "hotels", n: "Hotels & stays", place: "Chantilly", ic: "bed",
+  blurb: "Checking in with Poppy, parking, breakfast, wifi, and sorting out problems.",
+  fr: {
+    p: [
+      ["On a une réservation au nom de Parker.", "We've got a booking in the name of Parker."],
+      ["Pour une nuit.", "For one night."],
+      ["Les chiens sont acceptés ?", "Are dogs allowed?"],
+      ["Il y a un parking ?", "Is there parking?"],
+      ["Le petit-déjeuner est à quelle heure ?", "What time is breakfast?"],
+      ["Quel est le code wifi ?", "What's the wifi code?"],
+      ["La chambre est à quel étage ?", "What floor is the room on?"],
+      ["Il y a un problème avec la chambre.", "There's a problem with the room."],
+      ["La clim ne marche pas.", "The air con isn't working."],
+      ["Il n'y a pas d'eau chaude.", "There's no hot water."],
+      ["Il faut libérer la chambre à quelle heure ?", "What time do we need to check out?"],
+      ["On peut laisser les bagages ici ?", "Can we leave the bags here?"],
+      ["Où est-ce qu'on peut promener la chienne ?", "Where can we walk the dog?"]
+    ],
+    s: [
+      ["Pas mal !", "Not bad!", "Often means 'really good'"],
+      ["C'est top !", "It's great!"],
+      ["Bonne nuit !", "Good night!"]
+    ],
+    d: { at: "Checking in at Chantilly", l: [
+      ["t", "Bonsoir, bienvenue !", "Good evening, welcome!"],
+      ["y", "Bonsoir, on a une réservation au nom de Parker.", "Good evening, we've got a booking in the name of Parker."],
+      ["t", "Oui, une chambre double pour une nuit, avec un chien.", "Yes, a double room for one night, with a dog."],
+      ["y", "C'est ça. Il y a un parking ?", "That's right. Is there parking?"],
+      ["t", "Oui, derrière l'hôtel. C'est gratuit.", "Yes, behind the hotel. It's free."],
+      ["y", "Super. Le petit-déjeuner est à quelle heure ?", "Great. What time is breakfast?"],
+      ["t", "De sept heures à dix heures. Voici votre clé, chambre douze.", "From seven till ten. Here's your key, room twelve."]
+    ]},
+    rp: { at: "Hotel in Chantilly", role: "the receptionist at a small hotel in Chantilly, north of Paris", goal: "Check in with your booking and Poppy, ask about parking, breakfast and wifi, and where to walk the dog." }
+  },
+  es: {
+    p: [
+      ["Tenemos una habitación reservada a nombre de Parker.", "We've got a room booked under Parker."],
+      ["Para dos noches.", "For two nights."],
+      ["¿Se admiten perros?", "Are dogs allowed?"],
+      ["¿Hay aparcamiento?", "Is there parking?"],
+      ["¿A qué hora es el desayuno?", "What time is breakfast?"],
+      ["¿Cuál es la contraseña del wifi?", "What's the wifi password?"],
+      ["¿En qué planta está la habitación?", "What floor is the room on?"],
+      ["Hay un problema con la habitación.", "There's a problem with the room."],
+      ["El aire acondicionado no funciona.", "The air con isn't working."],
+      ["No hay agua caliente.", "There's no hot water."],
+      ["¿A qué hora hay que dejar la habitación?", "What time do we have to check out?"],
+      ["¿Podemos dejar las maletas aquí?", "Can we leave the cases here?"],
+      ["¿Dónde podemos pasear a la perra?", "Where can we walk the dog?"]
+    ],
+    s: [
+      ["¡Está genial!", "It's great!"],
+      ["Pasa, pasa.", "Come in, come in."],
+      ["¡Buenas noches!", "Good night! / Good evening!"]
+    ],
+    d: { at: "Arriving in Cantabria", l: [
+      ["t", "¡Buenas tardes! ¿Tienen reserva?", "Good evening! Have you got a booking?"],
+      ["y", "Sí, tenemos una habitación reservada a nombre de Parker.", "Yes, we've got a room booked under Parker."],
+      ["t", "Aquí está. Dos noches, con mascota.", "Here it is. Two nights, with a pet."],
+      ["y", "Eso es. ¿Hay aparcamiento?", "That's right. Is there parking?"],
+      ["t", "Sí, delante de la casa. Es gratis.", "Yes, in front of the house. It's free."],
+      ["y", "Perfecto. ¿Dónde podemos pasear a la perra?", "Perfect. Where can we walk the dog?"],
+      ["t", "Hay un camino precioso al lado del río.", "There's a lovely path by the river."]
+    ]},
+    rp: { at: "A country house in Cantabria", role: "the owner of a small rural guesthouse in Cantabria, northern Spain", goal: "Check in with Poppy, ask about parking, breakfast and wifi, and get tips for dog walks." }
+  }
+},
+{
+  id: "poppy", n: "Poppy out and about", place: "Boussac", ic: "paw",
+  blurb: "Can she come in, vets, dog food, leads, and what people will say about her.",
+  fr: {
+    p: [
+      ["Elle peut entrer ?", "Can she come in?"],
+      ["Elle est gentille, elle ne mord pas.", "She's friendly, she doesn't bite."],
+      ["Elle est un peu timide.", "She's a bit shy."],
+      ["Elle a peur des autres chiens.", "She's scared of other dogs."],
+      ["C'est une cavapoo.", "She's a cavapoo."],
+      ["Elle est vaccinée.", "She's vaccinated."],
+      ["Il y a un vétérinaire près d'ici ?", "Is there a vet near here?"],
+      ["Je voudrais prendre rendez-vous chez le vétérinaire.", "I'd like to make a vet appointment."],
+      ["Elle a besoin d'un vermifuge.", "She needs a worming treatment."],
+      ["Où est-ce que je peux acheter des croquettes ?", "Where can I buy dog food?"],
+      ["Elle doit rester en laisse ?", "Does she have to stay on the lead?"],
+      ["Il y a un parc pour les chiens ?", "Is there a park for dogs?"],
+      ["Elle a soif.", "She's thirsty."]
+    ],
+    s: [
+      ["Elle est trop mignonne !", "She's so cute!", "You'll hear this a lot"],
+      ["Oh, le toutou !", "Aw, the doggy!"],
+      ["Je peux la caresser ?", "Can I stroke her?"]
+    ],
+    d: { at: "A café in Boussac", l: [
+      ["y", "Bonjour, elle peut entrer ?", "Hello, can she come in?"],
+      ["t", "Oui, bien sûr ! Oh, elle est trop mignonne ! C'est quelle race ?", "Yes, of course! Oh, she's so cute! What breed is she?"],
+      ["y", "C'est une cavapoo. Elle est un peu timide.", "She's a cavapoo. She's a bit shy."],
+      ["t", "Je peux la caresser ?", "Can I stroke her?"],
+      ["y", "Oui, doucement. Elle est gentille.", "Yes, gently. She's friendly."],
+      ["t", "Vous voulez un bol d'eau pour elle ?", "Would you like a bowl of water for her?"],
+      ["y", "Oui, merci, elle a soif !", "Yes, thanks, she's thirsty!"]
+    ]},
+    rp: { at: "A café with Poppy", role: "a dog-loving café owner in Boussac who adores Poppy", goal: "Check Poppy can come in, chat about her, and ask where to buy dog food and find a vet." }
+  },
+  es: {
+    p: [
+      ["¿Puede entrar la perra?", "Can the dog come in?"],
+      ["Es muy buena, no muerde.", "She's very good, she doesn't bite."],
+      ["Es un poco tímida.", "She's a bit shy."],
+      ["Le dan miedo los otros perros.", "She's scared of other dogs."],
+      ["Está vacunada.", "She's vaccinated."],
+      ["¿Hay un veterinario cerca?", "Is there a vet nearby?"],
+      ["Quería pedir cita con el veterinario.", "I'd like to book an appointment with the vet."],
+      ["Necesita el tratamiento contra la tenia.", "She needs the tapeworm treatment."],
+      ["¿Lo puede anotar en sus papeles?", "Can you write it in her papers?"],
+      ["¿Dónde puedo comprar pienso?", "Where can I buy dog food?"],
+      ["¿Tiene que ir con correa?", "Does she have to be on the lead?"],
+      ["¿Hay una playa para perros cerca?", "Is there a dog beach nearby?"],
+      ["Tiene sed.", "She's thirsty."]
+    ],
+    s: [
+      ["¡Qué mona!", "How cute!", "You'll hear this a lot"],
+      ["¿Puedo tocarla?", "Can I stroke her?"],
+      ["¿Qué raza es?", "What breed is she?"]
+    ],
+    d: { at: "Booking the vet near Santander", l: [
+      ["t", "Clínica veterinaria, buenos días.", "Vet clinic, good morning."],
+      ["y", "Buenos días. Quería pedir cita para mi perra el lunes por la mañana.", "Good morning. I'd like an appointment for my dog on Monday morning."],
+      ["t", "¿Qué necesita?", "What does she need?"],
+      ["y", "El tratamiento contra la tenia. Volvemos al Reino Unido en ferry.", "The tapeworm treatment. We're going back to the UK by ferry."],
+      ["t", "Vale. ¿A las diez le va bien?", "OK. Does ten o'clock suit you?"],
+      ["y", "Perfecto. ¿Lo puede anotar en sus papeles?", "Perfect. Can you write it in her papers?"],
+      ["t", "Sí, claro. Traiga sus documentos. ¡Hasta el lunes!", "Yes, of course. Bring her documents. See you Monday!"]
+    ]},
+    rp: { at: "The vet near Santander", role: "the receptionist at a vet clinic near Santander, northern Spain", goal: "Book Poppy's tapeworm treatment for Monday morning before the ferry and check it gets written in her papers." }
+  }
+},
+{
+  id: "shops", n: "Shops, markets & pharmacy", place: "Valencia", ic: "basket",
+  blurb: "Markets, bakeries, tasting before buying, and the pharmacy.",
+  fr: {
+    p: [
+      ["Je voudrais un kilo de tomates.", "I'd like a kilo of tomatoes."],
+      ["Un peu plus, s'il vous plaît.", "A bit more, please."],
+      ["C'est tout, merci.", "That's everything, thanks."],
+      ["Je peux goûter ?", "Can I taste?"],
+      ["Vous avez un sac ?", "Have you got a bag?"],
+      ["Vous acceptez les cartes ?", "Do you take cards?"],
+      ["Je regarde seulement, merci.", "I'm just looking, thanks."],
+      ["Où est la boulangerie ?", "Where's the bakery?"],
+      ["Une baguette et deux croissants, s'il vous plaît.", "A baguette and two croissants, please."],
+      ["Le marché, c'est quel jour ?", "Which day is the market?"],
+      ["Je cherche une pharmacie.", "I'm looking for a chemist."],
+      ["Je voudrais quelque chose pour le mal de tête.", "I'd like something for a headache."],
+      ["Vous avez de la crème solaire ?", "Have you got suncream?"]
+    ],
+    s: [
+      ["Et avec ceci ?", "Anything else?", "What you'll hear at every counter"],
+      ["Voilà !", "There you go!"],
+      ["C'est cadeau.", "It's on the house."]
+    ],
+    d: { at: "Les Halles market, Narbonne", l: [
+      ["t", "Bonjour ! Qu'est-ce qu'il vous faut ?", "Hello! What do you need?"],
+      ["y", "Je voudrais un kilo de tomates, s'il vous plaît.", "I'd like a kilo of tomatoes, please."],
+      ["t", "Voilà. Et avec ceci ?", "There you go. Anything else?"],
+      ["y", "Je peux goûter le fromage ?", "Can I taste the cheese?"],
+      ["t", "Bien sûr, tenez.", "Of course, here you are."],
+      ["y", "Délicieux ! Un morceau, s'il vous plaît. C'est tout.", "Delicious! A piece, please. That's everything."],
+      ["t", "Ça fait neuf euros cinquante.", "That's nine euros fifty."]
+    ]},
+    rp: { at: "Narbonne market", role: "a stallholder selling fruit, vegetables and cheese at Les Halles market in Narbonne", goal: "Buy some fruit and veg, taste and buy some cheese, and pay." }
+  },
+  es: {
+    p: [
+      ["Quería un kilo de naranjas.", "I'd like a kilo of oranges."],
+      ["Un poco más, por favor.", "A bit more, please."],
+      ["Nada más, gracias.", "Nothing else, thanks."],
+      ["¿Puedo probar?", "Can I try it?"],
+      ["¿Me da una bolsa?", "Can I have a bag?"],
+      ["¿Aceptan tarjeta?", "Do you take card?"],
+      ["Solo estoy mirando, gracias.", "I'm just looking, thanks."],
+      ["¿Dónde está la panadería?", "Where's the bakery?"],
+      ["Una barra de pan, por favor.", "A baguette, please."],
+      ["¿Qué días abre el mercado?", "What days is the market open?"],
+      ["Estoy buscando una farmacia.", "I'm looking for a chemist."],
+      ["Quería algo para el dolor de cabeza.", "I'd like something for a headache."],
+      ["¿Tiene crema solar?", "Have you got suncream?"]
+    ],
+    s: [
+      ["¿Algo más?", "Anything else?", "What you'll hear at every counter"],
+      ["¡Qué barato!", "That's cheap!"],
+      ["¡Hola, guapa! / ¡Hola, guapo!", "Hi, love!", "Stallholders say it to everyone"]
+    ],
+    d: { at: "Mercado Central, Valencia", l: [
+      ["t", "¡Hola, buenas! ¿Qué te pongo?", "Hi there! What can I get you?"],
+      ["y", "Quería un kilo de naranjas, por favor.", "I'd like a kilo of oranges, please."],
+      ["t", "Aquí tienes. ¿Algo más?", "Here you go. Anything else?"],
+      ["y", "¿Puedo probar el jamón?", "Can I try the ham?"],
+      ["t", "¡Claro! Toma.", "Of course! Here."],
+      ["y", "¡Está buenísimo! Cien gramos, por favor. Nada más.", "It's delicious! A hundred grams, please. Nothing else."],
+      ["t", "Son ocho euros con veinte.", "That's eight euros twenty."]
+    ]},
+    rp: { at: "Mercado Central, Valencia", role: "a jolly stallholder at the Mercado Central in Valencia selling fruit, ham and cheese", goal: "Buy oranges, taste and buy some ham, and pay." }
+  }
+},
+{
+  id: "emergency", n: "Emergencies & Valencia extras", place: "Valencia", ic: "help",
+  blurb: "Getting help, doctors and pharmacies, a lost dog, and a few words of Valencian.",
+  fr: {
+    p: [
+      ["Au secours !", "Help!"],
+      ["Appelez une ambulance !", "Call an ambulance!"],
+      ["Le numéro d'urgence, c'est le cent douze.", "The emergency number is 112."],
+      ["Vous pouvez m'aider ?", "Can you help me?"],
+      ["C'est urgent.", "It's urgent."],
+      ["J'ai besoin d'un médecin.", "I need a doctor."],
+      ["Où est l'hôpital le plus proche ?", "Where's the nearest hospital?"],
+      V("Ma femme est malade.", "Mon mari est malade.", "My wife is ill.", "My husband is ill."),
+      ["On a perdu notre chienne.", "We've lost our dog."],
+      ["Vous avez vu une petite chienne ?", "Have you seen a little dog?"],
+      ["On nous a volé notre sac.", "Our bag's been stolen."],
+      ["Où est le commissariat ?", "Where's the police station?"],
+      V("Je suis perdu.", "Je suis perdue.", "I'm lost.")
+    ],
+    s: [
+      ["Ne vous inquiétez pas.", "Don't worry."],
+      ["Ça va aller.", "It'll be OK."],
+      ["Doucement !", "Gently! / Careful!"]
+    ],
+    d: { at: "Looking for Poppy in Chantilly", l: [
+      ["y", "Excusez-moi, vous pouvez m'aider ? On a perdu notre chienne.", "Excuse me, can you help? We've lost our dog."],
+      ["t", "Oh non ! Elle est comment ?", "Oh no! What does she look like?"],
+      ["y", "Petite, avec des poils bouclés. Elle s'appelle Poppy.", "Small, with curly fur. She's called Poppy."],
+      ["t", "Je crois que je l'ai vue près du château !", "I think I saw her near the château!"],
+      ["y", "Merci mille fois !", "Thanks a million!"],
+      ["t", "Ne vous inquiétez pas, ça va aller.", "Don't worry, it'll be OK."]
+    ]},
+    rp: { at: "Lost dog in Chantilly", role: "a helpful local walking in the park by the château in Chantilly", goal: "Explain you've lost Poppy, describe her, and get help finding her. (She's found safe at the end.)" }
+  },
+  es: {
+    p: [
+      ["¡Socorro!", "Help!"],
+      ["¡Llame a una ambulancia!", "Call an ambulance!"],
+      ["El número de emergencias es el ciento doce.", "The emergency number is 112."],
+      ["¿Me puede ayudar?", "Can you help me?"],
+      ["Es urgente.", "It's urgent."],
+      ["Necesito un médico.", "I need a doctor."],
+      ["¿Dónde está el hospital más cercano?", "Where's the nearest hospital?"],
+      V("Mi mujer está enferma.", "Mi marido está enfermo.", "My wife is ill.", "My husband is ill."),
+      ["Hemos perdido a nuestra perra.", "We've lost our dog."],
+      ["Nos han robado el bolso.", "Our bag's been stolen."],
+      ["¿Dónde está la comisaría?", "Where's the police station?"],
+      V("Estoy perdido.", "Estoy perdida.", "I'm lost.")
+    ],
+    s: [
+      ["Bon dia", "Good morning", "Valencian", "ca"],
+      ["Bona nit", "Good night", "Valencian", "ca"],
+      ["Gràcies", "Thank you", "Valencian", "ca"],
+      ["Adéu", "Bye", "Valencian", "ca"]
+    ],
+    d: { at: "A pharmacy in Valencia", l: [
+      ["y", "Buenos días. ¿Me puede ayudar? Es un poco urgente.", "Good morning. Can you help me? It's a bit urgent."],
+      ["t", "Claro. ¿Qué le pasa?", "Of course. What's the matter?"],
+      ["y", "Me ha picado una medusa en la playa.", "A jellyfish stung me on the beach."],
+      ["t", "Vale, no se preocupe. Le doy una crema.", "OK, don't worry. I'll give you a cream."],
+      ["y", "¿Tengo que ir al médico?", "Do I need to see a doctor?"],
+      ["t", "Si mañana le duele mucho, vaya al centro de salud.", "If it hurts a lot tomorrow, go to the health centre."],
+      ["y", "Muchas gracias, muy amable.", "Thanks very much, that's very kind."]
+    ]},
+    rp: { at: "A pharmacy in Valencia", role: "a calm, kind pharmacist in Valencia", goal: "Explain a minor problem (a jellyfish sting or a headache), get something for it, and ask if you need a doctor." }
+  }
+},
+{
+  id: "revfr", n: "Review: France legs", place: "France", ic: "star", review: "fr",
+  blurb: "Everything French, mixed up, plus a role-play of a day on the road from Chantilly to Narbonne.",
+  rp: { at: "A day on the road in France", role: "several French people across one travel day: a hotel receptionist in Chantilly at check-out, then a petrol station cashier, then a waiter in Narbonne in the evening. Switch character when the learner finishes each part, and say who you are now", goal: "Check out, fill up and find the road south, then get dinner with Poppy in Narbonne." }
+},
+{
+  id: "reves", n: "Review: Spain legs", place: "Spain", ic: "star", review: "es",
+  blurb: "Everything Spanish, mixed up, plus a role-play of arriving in Valencia and heading out for tapas.",
+  rp: { at: "Arriving in Valencia", role: "several Spanish people across one day: a neighbour in the lift at Suse's parents' building in Valencia, then a stallholder at the Mercado Central, then a barman at a tapas bar. Switch character when the learner finishes each part, and say who you are now", goal: "Chat to the neighbour, shop at the market, then order tapas and drinks." }
+},
+{
+  id: "full", n: "Full trip run-through", place: "The whole trip", ic: "flag", review: "any",
+  blurb: "The harder exercises from every module: typing it yourself and listening without the words."
+},
+{
+  id: "refresh", n: "Final refresh", place: "Ready to go", ic: "spark", review: "weak",
+  blurb: "The phrases that keep slipping, plus your starred favourites."
+}
+];
+
+
+
+</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sample = (a, n) => shuffle(a).slice(0, n);
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const dayNum = s => { const [y, m, d] = s.split("-").map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
+const NAMES = { tommy: "Tommy", suse: "Suse" };
+const LN = { fr: "French", es: "Spanish" };
+const HELLO = { fr: "Bonjour", es: "Hola" };
+const SPOUSE = { tommy: "wife Suse", suse: "husband Tommy" };
+const STOPS = ["Moreton", "Chantilly", "Boussac", "Narbonne", "Valencia", "Rioja", "Santander"];
+
+const IC = {
+  hand: '<path d="M7 11V6a1.5 1.5 0 013 0v4M10 10V4.5a1.5 1.5 0 013 0V10M13 10V5.5a1.5 1.5 0 013 0V11M16 10a1.5 1.5 0 013 0v4a7 7 0 01-7 7h-.5a6 6 0 01-5-2.7L3.6 14a1.5 1.5 0 012.4-1.8L7 13.5V11"/>',
+  chat: '<path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+  ship: '<path d="M3 16h18l-2.5 4h-13zM5 16l1-6h12l1 6M9 10V6h6v4M12 3v3"/>',
+  car: '<path d="M3 16v-3l2-5h14l2 5v3H3zM3 13h18"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/>',
+  wrench: '<path d="M14.5 6.5a4 4 0 00-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 005.3-5.3l-2.5 2.5-2.5-.5-.5-2.5z"/>',
+  fork: '<path d="M7 3v18M5 3v5a2 2 0 004 0V3M17 21V3c-2 0-3.5 3-3.5 7H17"/>',
+  bed: '<path d="M3 19V7M3 15h18v4M21 15v-2a3 3 0 00-3-3h-7v5"/><circle cx="7" cy="12" r="1.8"/>',
+  paw: '<path d="M12 13c-3 0-5.5 3.5-4.5 5.5s8 2 9 0S15 13 12 13z"/><circle cx="6.5" cy="10" r="1.7"/><circle cx="10" cy="5.8" r="1.7"/><circle cx="14" cy="5.8" r="1.7"/><circle cx="17.5" cy="10" r="1.7"/>',
+  basket: '<path d="M3 10h18l-2 9H5zM8 10l3-6M16 10l-3-6M9 13.5v3M12 13.5v3M15 13.5v3"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  flag: '<path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/>',
+  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
+  spk: '<path d="M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 010 6M18.5 6.5a7.5 7.5 0 010 11"/>',
+  slow: '<path d="M3 15c0-4 3.5-7 8-7s8 3 8 7H3zM19 13h1.5a1.5 1.5 0 010 3H19M7 15v3M15 15v3M8 8l1.5 3M14 8l-1.5 3"/>',
+  check: '<path d="M5 12l5 5 9-10"/>',
+  play: '<path d="M7 5l12 7-12 7z"/>',
+  send: '<path d="M4 12l16-8-6 16-2-6z"/>',
+  starO: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'
+};
+const svg = (k, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[k] || ""}</svg>`;
+
+/* ---------- state ---------- */
+const KEY = "holabonjour.v1";
+const blankP = lang => ({ lang, xp: 0, days: {}, streak: 0, last: "", goal: 30, done: {}, cards: {}, star: {}, u: 0 });
+let S = { cur: "tommy", voice: "claude", p: { tommy: blankP("fr"), suse: blankP("es") } };
+try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw); if (o && o.p) S = { ...S, ...o, p: { tommy: { ...blankP("fr"), ...o.p.tommy }, suse: { ...blankP("es"), ...o.p.suse } } }; } } catch (e) {}
+const P = () => S.p[S.cur];
+const LANG = () => P().lang;
+let tab = "learn";
+
+function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function touch(id = S.cur) { S.p[id].u = Date.now(); saveLocal(); queueSync(id); }
+
+/* ---------- content helpers ---------- */
+const CONTENT = MODS.filter(m => !m.review);
+function pick(x, sl) {
+  const a = Array.isArray(x) ? x : x[S.cur === "suse" ? "s" : "t"];
+  return { tg: a[0], en: a[1], note: a[2] || "", sl: a[3] || sl };
+}
+function itemsOf(m, lang, part) {
+  const c = m[lang]; if (!c) return [];
+  const all = c.p.map(x => ({ ...pick(x, lang), mid: m.id }));
+  const half = Math.ceil(all.length / 2);
+  if (part === "p1") return all.slice(0, half);
+  if (part === "p2") return all.slice(half);
+  return all;
+}
+function slangOf(m, lang) { return (m[lang]?.s || []).map(x => ({ ...pick(x, lang), mid: m.id, slang: true })); }
+function dlgOf(m, lang) { const d = m[lang]?.d; if (!d) return null; return { at: d.at, l: d.l.map(r => { const x = Array.isArray(r[1]) || typeof r[1] === "object" ? pick(r[1], lang) : { tg: r[1], en: r[2], sl: lang }; return { who: r[0], tg: x.tg, en: x.en }; }) }; }
+const allItems = lang => CONTENT.flatMap(m => itemsOf(m, lang));
+const pathMods = lang => MODS.filter(m => !m.review || m.review === lang || m.review === "any" || m.review === "weak");
+function lessonsOf(m) {
+  if (!m.review) { const n1 = itemsOf(m, LANG(), "p1").length, n2 = itemsOf(m, LANG(), "p2").length; return [
+    { key: "p1", name: "Phrases 1", sub: n1 + " new phrases" },
+    { key: "p2", name: "Phrases 2", sub: n2 + " new phrases" },
+    { key: "cv", name: "Conversation", sub: dlgOf(m, LANG())?.at + " · plus chat and slang" }]; }
+  if (m.review === "fr" || m.review === "es") return [{ key: "quiz", name: "Mixed quiz", sub: "Everything in " + LN[m.review] + ", shuffled" }];
+  if (m.review === "any") return [{ key: "quiz", name: "Run-through", sub: "Typing and listening from every module" }];
+  return [{ key: "quiz", name: "Refresh", sub: "Your trickiest phrases and favourites" }];
+}
+const langOfMod = m => (m.review === "fr" || m.review === "es") ? m.review : LANG();
+const doneKey = (m, k) => langOfMod(m) + ":" + m.id + ":" + k;
+const isDone = (m, k) => !!P().done[doneKey(m, k)];
+const modPct = m => { const ls = lessonsOf(m); return Math.round(100 * ls.filter(l => isDone(m, l.key)).length / ls.length); };
+function nextLesson() {
+  for (const m of pathMods(LANG())) for (const l of lessonsOf(m)) if (!isDone(m, l.key)) return { m, l };
+  return null;
+}
+function tripPct() {
+  let n = 0, d = 0; for (const m of pathMods(LANG())) for (const l of lessonsOf(m)) { n++; if (isDone(m, l.key)) d++; }
+  return n ? d / n : 0;
+}
+
+/* ---------- cards (spaced repetition) ---------- */
+const GAPS = [0, 1, 2, 4, 7, 14, 30];
+const cardKey = (it) => (it.sl === "ca" ? "es" : it.sl) + "|" + it.tg;
+function grade(it, ok) {
+  const k = cardKey(it), c = P().cards[k] || { b: 0, d: 0, w: 0 };
+  if (ok) c.b = Math.min(6, c.b + 1); else { c.b = 0; c.w = (c.w || 0) + 1; }
+  c.d = dayNum(today()) + GAPS[c.b]; c.t = Date.now();
+  P().cards[k] = c;
+}
+function seenCard(it) { const k = cardKey(it); if (!P().cards[k]) P().cards[k] = { b: 0, d: dayNum(today()), w: 0, t: Date.now() }; }
+function seenItems(lang) { const cs = P().cards; return [...allItems(lang), ...CONTENT.flatMap(m => slangOf(m, lang))].filter(it => cs[cardKey(it)]); }
+function dueItems(lang) { const t = dayNum(today()), cs = P().cards; return seenItems(lang).filter(it => cs[cardKey(it)].d <= t).sort((a, b) => cs[cardKey(a)].b - cs[cardKey(b)].b); }
+function weakItems(lang) {
+  const cs = P().cards, st = P().star;
+  return seenItems(lang).map(it => { const c = cs[cardKey(it)]; return { it, s: (c.w || 0) * 3 - c.b + (st[cardKey(it)]?.v ? 4 : 0) }; }).sort((a, b) => b.s - a.s).map(x => x.it);
+}
+
+/* ---------- XP and streak ---------- */
+function addXP(n) {
+  const p = P(), t = today();
+  p.xp += n; p.days[t] = (p.days[t] || 0) + n;
+  if (p.last !== t) { p.streak = (p.last && dayNum(t) - dayNum(p.last) === 1) ? p.streak + 1 : 1; p.last = t; }
+  const keep = Object.keys(p.days).sort().slice(-60); p.days = Object.fromEntries(keep.map(k => [k, p.days[k]]));
+}
+const liveStreak = p => (p.last && dayNum(today()) - dayNum(p.last) <= 1) ? p.streak : 0;
+const weekXP = p => { const t = dayNum(today()); return Object.entries(p.days).filter(([d]) => t - dayNum(d) < 7).reduce((a, [, v]) => a + v, 0); };
+
+/* ---------- speech ---------- */
+let TTS = null, playingBtn = null;
+const BCP = { fr: "fr-FR", es: "es-ES", ca: "ca-ES" };
+function setPlaying(btn) { if (playingBtn) playingBtn.classList.remove("playing"); playingBtn = btn || null; if (btn) btn.classList.add("playing"); }
+function phoneSay(text, sl, slow) {
+  try {
+    const ss = window.speechSynthesis; if (!ss) return Promise.resolve();
+    ss.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = BCP[sl] || sl; u.rate = slow ? 0.6 : 0.92;
+    const vs = ss.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith(sl));
+    const best = vs.find(v => v.lang.replace("_", "-") === BCP[sl]) || vs[0]; if (best) u.voice = best;
+    return new Promise(r => { u.onend = r; u.onerror = r; ss.speak(u); });
+  } catch (e) { return Promise.resolve(); }
+}
+function say(text, sl, slow, btn) {
+  setPlaying(btn);
+  const done = () => { if (playingBtn === btn) setPlaying(null); };
+  if (TTS && S.voice === "claude") {
+    TTS.speak(text, { language: sl, rate: slow ? 0.7 : 0.95 }).then(done).catch(e => { if (e && e.code === "not_granted") TTS = null; if (e && e.code !== "viewer_stopped") phoneSay(text, sl, slow).then(done); else done(); });
+  } else phoneSay(text, sl, slow).then(done);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-say]"); if (!b) return;
+  e.stopPropagation(); say(b.dataset.say, b.dataset.sl || LANG(), b.dataset.slow === "1", b);
+}, true);
+const spkBtn = (it, cls = "spk", slow = false) => `<button class="${cls}" data-say="${esc(it.tg)}" data-sl="${esc(it.sl)}"${slow ? ' data-slow="1"' : ""} aria-label="${slow ? "Play slowly" : "Play"}">${svg(slow ? "slow" : "spk")}</button>`;
+
+/* ---------- header and tabs ---------- */
+function renderTop() {
+  const p = P();
+  $("#av").textContent = NAMES[S.cur][0]; $("#whoName").textContent = NAMES[S.cur];
+  $("#streak").textContent = liveStreak(p);
+  $("#lfr").setAttribute("aria-pressed", p.lang === "fr"); $("#les").setAttribute("aria-pressed", p.lang === "es");
+}
+function setTab(t) {
+  tab = t;
+  document.querySelectorAll(".view").forEach(v => v.hidden = v.id !== "v-" + t);
+  document.querySelectorAll(".nav button").forEach(b => b.dataset.tab === t ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  render(); window.scrollTo(0, 0);
+}
+function render() {
+  renderTop();
+  if (tab === "learn") renderLearn();
+  if (tab === "practise") renderPractise();
+  if (tab === "chat") renderChatList();
+  if (tab === "phrases") renderPhrases();
+}
+
+/* ---------- learn ---------- */
+function renderLearn() {
+  const p = P(), lang = LANG();
+  $("#hello").textContent = HELLO[lang] + ", " + NAMES[S.cur];
+  $("#hsub").textContent = "Travel " + LN[lang] + " for the road trip";
+  const g = p.days[today()] || 0;
+  $("#goalNum").textContent = g; $("#goalNum").style.fontSize = g >= 100 ? "16px" : ""; $("#goalOf").textContent = "of " + p.goal + " XP";
+  $("#goalArc").setAttribute("stroke-dashoffset", 226 - 226 * Math.min(1, g / p.goal));
+  const nx = nextLesson();
+  if (nx) { $("#goT").textContent = Object.keys(p.done).some(k => k.startsWith(lang)) ? "Carry on" : "Start learning"; $("#goS").textContent = nx.m.n + " · " + nx.l.name; }
+  else { $("#goT").textContent = "Practise"; $("#goS").textContent = "Every lesson done. Keep it fresh!"; }
+  const pct = tripPct();
+  $("#trackFill").style.width = (pct * 100) + "%";
+  $("#carPin").style.left = `calc(8px + (100% - 16px) * ${pct})`;
+  $("#nextStop").innerHTML = pct >= 1 ? "<b>Arrived!</b>" : "Next: <b>" + esc(STOPS[Math.min(STOPS.length - 1, Math.floor(pct * (STOPS.length - 1)) + 1)]) + "</b>";
+  const ids = ["tommy", "suse"].filter(i => DB || i === S.cur || S.p[i].xp > 0), wx = ids.map(i => weekXP(S.p[i])), mx = Math.max(10, ...wx);
+  $("#duo").innerHTML = `<h3>This week</h3>` + ids.map((i, n) => `<div class="drow${i === S.cur ? " me" : ""}"><span>${NAMES[i]}</span><div class="dbar"><i style="width:${100 * wx[n] / mx}%"></i></div><span>${wx[n]} XP</span></div>`).join("");
+  const nextId = nx && nx.m.id, offs = [0, 34, 52, 34, 0, -34, -52, -34];
+  $("#path").innerHTML = pathMods(lang).map((m, i) => {
+    const pc = modPct(m), cls = pc === 100 ? "full" : (m.id === nextId ? "next" : "");
+    return `<li class="node ${cls}" style="transform:translateX(${offs[i % 8]}px)"><button class="nbtn" style="--p:${pc}" data-mod="${m.id}" aria-label="${esc(m.n)}, ${pc}% done">${svg(m.ic)}${m.id === nextId ? '<span class="badge">Go</span>' : ""}</button><div class="nlab"><b>${esc(m.n)}</b><span class="tag">${esc(m.place)}</span></div></li>`;
+  }).join("");
+}
+$("#path").addEventListener("click", e => { const b = e.target.closest("[data-mod]"); if (b) openMod(b.dataset.mod); });
+$("#goBtn").addEventListener("click", () => { const nx = nextLesson(); if (nx) startLesson(nx.m, nx.l.key); else setTab("practise"); });
+
+/* ---------- sheets ---------- */
+function openSheet(html) { $("#sheet").innerHTML = html; $("#scrim").hidden = false; }
+function closeSheet() { $("#scrim").hidden = true; }
+$("#scrim").addEventListener("click", e => { if (e.target.id === "scrim" && S.picked) closeSheet(); });
+let SAMPLE = null;
+function openMod(id) {
+  const m = MODS.find(x => x.id === id), lang = langOfMod(m);
+  const rows = lessonsOf(m).map(l => `<button class="lrow${isDone(m, l.key) ? " done" : ""}" data-les="${l.key}"><div><b>${esc(l.name)}</b><span>${esc(l.sub)}</span></div><span class="ck">${svg(isDone(m, l.key) ? "check" : "play")}</span></button>`).join("");
+  const rp = (m.rp || m[lang]?.rp) ? `<button class="lrow ai" data-rp="1"><div><b>Role-play with Claude</b><span>${esc((m.rp || m[lang].rp).at)}${SAMPLE ? "" : " · scripted version here"}</span></div><span class="ck">${svg("chat")}</span></button>` : "";
+  openSheet(`<div class="shead"><span class="ic">${svg(m.ic)}</span><div><h2>${esc(m.n)}</h2><span class="tag">${esc(m.place)}${m.review === "fr" || m.review === "es" ? " · " + LN[m.review] : ""}</span></div></div><p>${esc(m.blurb)}</p>${rows}${rp}<div style="height:6px"></div>`);
+  $("#sheet").onclick = e => {
+    const b = e.target.closest("[data-les]"); if (b) { closeSheet(); startLesson(m, b.dataset.les); return; }
+    if (e.target.closest("[data-rp]")) { closeSheet(); startChat(m); }
+  };
+}
+function openSettings() {
+  const p = P();
+  const o = (k, v, lab, cur) => `<button data-k="${k}" data-v="${v}" aria-pressed="${cur == v}">${lab}</button>`;
+  openSheet(`<h2>Who's learning?</h2><div class="opt2">${o("cur", "tommy", "Tommy", S.cur)}${o("cur", "suse", "Suse", S.cur)}</div>
+  <div class="lbl">Daily goal</div><div class="opt2" style="grid-template-columns:repeat(3,1fr)">${o("goal", 20, "Easy 20", p.goal)}${o("goal", 30, "Steady 30", p.goal)}${o("goal", 50, "Keen 50", p.goal)}</div>
+  ${TTS ? `<div class="lbl">Voice</div><div class="opt2">${o("voice", "claude", "Claude voice", S.voice)}${o("voice", "phone", "Phone voice", S.voice)}</div>` : ""}
+  <p class="note">${DB ? "Progress syncs between your phones whenever you open this in Claude." : "Progress is saved on this phone."} ${TTS ? "The phone voice" : "The voice"} works with no signal if the phone has the French and Spanish voices downloaded: Settings, then Text-to-speech, then Google, then install voice data.</p>
+  <button class="btn" style="width:100%;margin-top:10px" id="setDone">Done</button>`);
+  $("#sheet").onclick = e => {
+    const b = e.target.closest("[data-k]");
+    if (b) { const k = b.dataset.k, v = b.dataset.v; if (k === "cur") { S.cur = v; S.picked = true; } else if (k === "voice") S.voice = v; else if (k === "goal") { P().goal = +v; touch(); } saveLocal(); openSettings(); render(); return; }
+    if (e.target.id === "setDone") closeSheet();
+  };
+}
+$("#whoBtn").addEventListener("click", openSettings);
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => { P().lang = b.dataset.lang; touch(); render(); }));
+document.querySelectorAll(".nav button").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+
+/* ---------- lesson building ---------- */
+const tokens = s => s.replace(/[¡¿!?.,:;«»]/g, " ").split(/\s+/).filter(Boolean);
+const norm = s => s.toLowerCase().replace(/[’`]/g, "'").replace(/[¡¿!?.,:;«»"]/g, " ").replace(/\s+/g, " ").trim();
+const bare = s => norm(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function lev(a, b) { const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
+
+function distractors(it, field, pool, n = 3) {
+  const seen = new Set([it[field]]), seenEn = new Set([it.en]), out = [];
+  for (const x of shuffle(pool.filter(x => x.mid === it.mid)).concat(shuffle(pool))) {
+    if (out.length >= n) break;
+    if (seen.has(x[field]) || seenEn.has(x.en)) continue;
+    seen.add(x[field]); seenEn.add(x.en); out.push(x);
+  }
+  return out;
+}
+const canBuild = it => { const n = tokens(it.tg).length; return n >= 3 && n <= 10; };
+const known = it => (P().cards[cardKey(it)]?.b || 0) >= 2;
+
+function phraseSteps(items) {
+  const st = [];
+  items.forEach((it, i) => {
+    if (!known(it)) st.push({ k: "intro", it });
+    st.push({ k: i % 2 ? "mcqTg" : "mcqEn", it });
+    if (i >= 1) { const pv = items[i - 1]; st.push({ k: i % 2 && canBuild(pv) ? "build" : "listen", it: pv }); }
+  });
+  if (items.length >= 3) st.push({ k: "match", items: sample(items, Math.min(5, items.length)) });
+  sample(items.filter(canBuild), 2).forEach(it => st.push({ k: "build", it }));
+  const ty = items.filter(it => it.tg.length <= 34); if (ty.length) st.push({ k: "type", it: sample(ty, 1)[0] });
+  st.push({ k: "listen", it: sample(items, 1)[0] });
+  return st;
+}
+function convSteps(m, lang) {
+  const d = dlgOf(m, lang), st = [{ k: "dialogue", d }];
+  const ys = MODS.filter(x => x[lang]).flatMap(x => dlgOf(x, lang).l.filter(r => r.who === "y").map(r => r.tg));
+  d.l.forEach((r, i) => { if (r.who === "y" && i > 0) st.push({ k: "reply", prompt: d.l[i - 1], ans: r, opts: shuffle([r.tg, ...sample(ys.filter(y => y !== r.tg), 2)]) }); });
+  const sl = slangOf(m, lang);
+  sl.forEach(it => { if (!known(it)) st.push({ k: "intro", it }); });
+  if (sl.length >= 3) st.push({ k: "match", items: sl }); else sl.forEach(it => st.push({ k: "mcqEn", it }));
+  const b = d.l.filter(r => r.who === "y" && canBuild(r)); if (b.length) { const r = sample(b, 1)[0]; st.push({ k: "build", it: { tg: r.tg, en: r.en, sl: lang, mid: m.id, line: true } }); }
+  return st;
+}
+function quizSteps(items, kinds, n = 12) {
+  const pick = sample(items, Math.min(n, items.length));
+  return pick.map((it, i) => { let k = kinds[i % kinds.length]; if (k === "build" && !canBuild(it)) k = "mcqTg"; if (k === "type" && it.tg.length > 40) k = "listen"; return { k, it }; });
+}
+
+/* ---------- lesson runner ---------- */
+let L = null;
+function startLesson(m, key) {
+  const lang = langOfMod(m); let steps;
+  if (!m.review) steps = key === "cv" ? convSteps(m, lang) : phraseSteps(itemsOf(m, lang, key));
+  else if (m.review === "weak") {
+    let w = weakItems(lang).slice(0, 12);
+    if (w.length < 4) w = sample(allItems(lang), 10);
+    steps = quizSteps(w, ["mcqTg", "listen", "type", "build", "mcqEn"]);
+  } else if (m.review === "any") {
+    const seen = seenItems(lang).filter(x => !x.slang); const pool = seen.length >= 15 ? seen : allItems(lang);
+    steps = quizSteps(pool, ["type", "listen", "build", "type", "listen"], 15);
+  } else steps = quizSteps(allItems(lang), ["mcqEn", "build", "listen", "mcqTg", "type"], 14);
+  L = { m, key, lang, steps, i: 0, ok: 0, tries: 0, xp: 0, done: false, title: m.n };
+  $("#runTitle").textContent = m.n; $("#progWrap").hidden = false;
+  $("#run").hidden = false; document.body.style.overflow = "hidden";
+  renderStep();
+}
+function practiceRun(title, steps, lang) {
+  if (!steps.length) return;
+  L ={ m: null, key: null, lang, steps, i: 0, ok: 0, tries: 0, xp: 0, done: false, title };
+  $("#runTitle").textContent = title; $("#progWrap").hidden = false; $("#run").hidden = false; document.body.style.overflow = "hidden"; renderStep();
+}
+function closeRun() { $("#run").hidden = true; document.body.style.overflow = ""; L = null; C = null; render(); }
+$("#runClose").addEventListener("click", () => {
+  if ((L && !L.done && L.i > 0) || (C && C.msgs.length > 1 && !C.done)) {
+    setFoot(`<div class="fb"><div><h3>Leave now?</h3><p class="en">What you've done in this ${C ? "chat" : "lesson"} so far won't count.</p></div></div><div class="opt2" style="margin:0"><button class="btn alt" id="stay">Keep going</button><button class="btn hot" id="leave">Leave</button></div>`, "");
+    $("#stay").onclick = () => C ? renderChatFoot() : renderStep(true); $("#leave").onclick = closeRun;
+  } else closeRun();
+});
+function setFoot(html, cls) { const f = $("#foot"); f.className = "foot " + (cls || ""); $("#footIn").innerHTML = html; }
+const LNAME = () => LN[L.lang];
+let sel = null;
+
+function renderStep(keepBody) {
+  if (L.i >= L.steps.length) return finish();
+  const st = L.steps[L.i]; if (!keepBody) sel = null;
+  $("#prog").style.width = (100 * L.i / L.steps.length) + "%";
+  const pool = allItems(L.lang).concat(CONTENT.flatMap(m => slangOf(m, L.lang)));
+  const it = st.it, body = $("#rbody");
+  const check = `<button class="btn" id="chk" disabled>Check</button>`;
+  if (keepBody) {
+    if (st.answered || (st.k === "match" && st.got === st.left.length)) { setFoot(`<button class="btn" id="nx">Continue</button>`); $("#nx").onclick = () => { L.i++; renderStep(); }; return; }
+    if (st.k === "match") { setFoot(`<p class="note" style="text-align:center;margin:0">Tap a phrase, then its meaning</p>`); return; }
+    if (st.k === "dialogue") { setFoot(`<button class="btn" id="cont">${st.shown >= st.d.l.length ? "Practise it" : "Next line"}</button>`); bindFoot(st); return; }
+    setFoot(st.k === "intro" ? `<button class="btn" id="cont">Continue</button>` : check); if ($("#chk")) $("#chk").disabled = sel === null && !(st.pickd && st.pickd.length) && !($("#typer") && $("#typer").value.trim()); bindFoot(st); return;
+  }
+  let h = "";
+  if (st.k === "intro") {
+    seenCard(it);
+    h = `<div class="ask">${it.slang ? "Chat & slang" : "New phrase"}</div><div class="say">${spkBtn(it)}${spkBtn(it, "spk sm", true)}</div><div class="big" lang="${esc(it.sl)}" style="margin-top:14px">${esc(it.tg)}</div><div class="sub">${esc(it.en)}</div>${it.note ? `<p class="note">${esc(it.note)}</p>` : ""}`;
+    body.innerHTML = h; setFoot(`<button class="btn" id="cont">Continue</button>`); autoSay(it); bindFoot(st); return;
+  }
+  if (st.k === "mcqEn") {
+    st.opts = st.opts || shuffle([it, ...distractors(it, "en", pool)]).map(x => x.en);
+    h = `<div class="ask">What does this mean?</div><div class="say">${spkBtn(it)}<div class="big" lang="${esc(it.sl)}">${esc(it.tg)}</div></div><div class="opts">${st.opts.map((o, n) => `<button class="opt" data-o="${n}">${esc(o)}</button>`).join("")}</div>`;
+    autoSay(it);
+  } else if (st.k === "mcqTg") {
+    st.opts = st.opts || shuffle([it, ...distractors(it, "tg", pool)]).map(x => x.tg);
+    h = `<div class="ask">How do you say this in ${LNAME()}?</div><div class="big">${esc(it.en)}</div><div class="opts">${st.opts.map((o, n) => `<button class="opt" data-o="${n}" data-tap-say="${esc(o)}" lang="${esc(it.sl)}">${esc(o)}</button>`).join("")}</div>`;
+  } else if (st.k === "listen") {
+    st.opts = st.opts || shuffle([it, ...distractors(it, "tg", pool)]).map(x => x.tg);
+    h = `<div class="ask">Tap what you hear</div><div class="listenbig">${spkBtn(it)}${spkBtn(it, "spk", true)}</div><div class="opts">${st.opts.map((o, n) => `<button class="opt" data-o="${n}" lang="${esc(it.sl)}">${esc(o)}</button>`).join("")}</div>`;
+    autoSay(it);
+  } else if (st.k === "build") {
+    const ans = tokens(it.tg), extra = sample([...new Set(pool.flatMap(x => tokens(x.tg)))].filter(w => !ans.map(a => a.toLowerCase()).includes(w.toLowerCase())), 3);
+    st.bank = st.bank || shuffle([...ans, ...extra]); st.pickd = [];
+    h = `<div class="ask">Build it in ${LNAME()}</div><div class="big">${esc(it.en)}</div><div class="ans" id="ansRow" aria-label="Your answer"></div><div class="bank" id="bank" lang="${esc(it.sl)}">${st.bank.map((w, n) => `<button class="tk" data-t="${n}">${esc(w)}</button>`).join("")}</div>`;
+  } else if (st.k === "type") {
+    const acc = L.lang === "fr" ? ["é", "è", "ê", "à", "ç", "ô", "î", "ù", "'"] : ["á", "é", "í", "ó", "ú", "ñ", "ü", "¿", "¡"];
+    h = `<div class="ask">Type it in ${LNAME()}</div><div class="big">${esc(it.en)}</div><textarea class="typer" id="typer" rows="2" lang="${esc(it.sl)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type in ${LNAME()}"></textarea><div class="acc">${acc.map(a => `<button data-acc="${esc(a)}" tabindex="-1">${esc(a)}</button>`).join("")}</div>`;
+  } else if (st.k === "match") {
+    st.left = st.left || shuffle(st.items); st.right = st.right || shuffle(st.items); st.got = 0; st.miss = 0;
+    h = `<div class="ask">Match the pairs</div><div class="mgrid"><div class="col">${st.left.map((x, n) => `<button class="mt" data-side="l" data-n="${n}" lang="${esc(x.sl)}">${esc(x.tg)}</button>`).join("")}</div><div class="col">${st.right.map((x, n) => `<button class="mt" data-side="r" data-n="${n}">${esc(x.en)}</button>`).join("")}</div></div>`;
+  } else if (st.k === "dialogue") {
+    st.shown = 1; st.showEn = false;
+    h = `<div class="ask">Conversation · ${esc(st.d.at)}</div><div id="dlg"></div><div class="chips" style="padding-top:4px"><button id="enT" aria-pressed="false">Show English</button></div>`;
+  } else if (st.k === "reply") {
+    h = `<div class="ask">What do you say?</div><div class="bub t"><button class="mini" data-say="${esc(st.prompt.tg)}" data-sl="${L.lang}" aria-label="Play">${svg("spk")}</button><div lang="${L.lang}">${esc(st.prompt.tg)}<span class="en">${esc(st.prompt.en)}</span></div></div><div class="opts">${st.opts.map((o, n) => `<button class="opt" data-o="${n}" lang="${L.lang}">${esc(o)}</button>`).join("")}</div>`;
+    setTimeout(() => say(st.prompt.tg, L.lang, false, null), 250);
+  }
+  body.innerHTML = h; body.scrollTop = 0;
+  if (st.k === "dialogue") { drawDialogue(st); setFoot(`<button class="btn" id="cont">Next line</button>`); bindFoot(st); return; }
+  if (st.k === "match") { setFoot(`<p class="note" style="text-align:center;margin:0">Tap a phrase, then its meaning</p>`); bindMatch(st); return; }
+  setFoot(check); bindStep(st); bindFoot(st);
+}
+function autoSay(it) { setTimeout(() => say(it.tg, it.sl, false, document.querySelector("#rbody .spk")), 250); }
+
+function bindStep(st) {
+  const body = $("#rbody");
+  body.onclick = e => {
+    const o = e.target.closest(".opt");
+    if (o && !st.answered) {
+      body.querySelectorAll(".opt").forEach(b => b.setAttribute("aria-pressed", b === o)); sel = +o.dataset.o; $("#chk").disabled = false;
+      if (o.dataset.tapSay) say(o.dataset.tapSay, L.lang, false, null);
+      return;
+    }
+    const t = e.target.closest(".tk");
+    if (t && st.k === "build" && !st.answered) {
+      if (t.closest("#bank")) { if (t.classList.contains("used")) return; t.classList.add("used"); st.pickd.push(+t.dataset.t); say(st.bank[+t.dataset.t], L.lang, false, null); }
+      else { const n = +t.dataset.t; st.pickd = st.pickd.filter(x => x !== n); body.querySelector(`#bank [data-t="${n}"]`).classList.remove("used"); }
+      $("#ansRow").innerHTML = st.pickd.map(n => `<button class="tk" data-t="${n}">${esc(st.bank[n])}</button>`).join("");
+      $("#chk").disabled = !st.pickd.length; return;
+    }
+    const a = e.target.closest("[data-acc]");
+    if (a) { const ta = $("#typer"), s = ta.selectionStart ?? ta.value.length, en = ta.selectionEnd ?? s; ta.value = ta.value.slice(0, s) + a.dataset.acc + ta.value.slice(en); ta.focus(); ta.selectionStart = ta.selectionEnd = s + a.dataset.acc.length; $("#chk").disabled = !ta.value.trim(); }
+  };
+  const ta = $("#typer");
+  if (ta) { ta.oninput = () => { $("#chk").disabled = !ta.value.trim(); }; ta.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); if (ta.value.trim()) doCheck(st); } }; setTimeout(() => ta.focus(), 80); }
+}
+function bindFoot(st) {
+  const c = $("#chk"); if (c) c.onclick = () => doCheck(st);
+  const n = $("#cont"); if (n) n.onclick = () => {
+    if (st.k === "dialogue" && st.shown < st.d.l.length) { st.shown++; drawDialogue(st); if (st.shown >= st.d.l.length) n.textContent = "Practise it"; return; }
+    L.i++; renderStep();
+  };
+}
+function drawDialogue(st) {
+  const lines = st.d.l.slice(0, st.shown);
+  $("#dlg").innerHTML = lines.map((r, n) => `<div class="bub ${r.who}${n === lines.length - 1 ? " new" : ""}"><button class="mini" data-say="${esc(r.tg)}" data-sl="${L.lang}" aria-label="Play">${svg("spk")}</button><div lang="${L.lang}">${esc(r.tg)}${st.showEn ? `<span class="en">${esc(r.en)}</span>` : ""}</div></div>`).join("");
+  const last = lines[lines.length - 1]; say(last.tg, L.lang, false, null);
+  const t = $("#enT"); t.onclick = () => { st.showEn = !st.showEn; t.setAttribute("aria-pressed", st.showEn); t.textContent = st.showEn ? "Hide English" : "Show English"; const keep = st.shown; drawDialogueQuiet(st, keep); };
+  $("#rbody").scrollTop = 1e6;
+}
+function drawDialogueQuiet(st) { $("#dlg").innerHTML = st.d.l.slice(0, st.shown).map(r => `<div class="bub ${r.who}"><button class="mini" data-say="${esc(r.tg)}" data-sl="${L.lang}" aria-label="Play">${svg("spk")}</button><div lang="${L.lang}">${esc(r.tg)}${st.showEn ? `<span class="en">${esc(r.en)}</span>` : ""}</div></div>`).join(""); }
+
+function bindMatch(st) {
+  let pickL = null, pickR = null;
+  $("#rbody").onclick = e => {
+    const b = e.target.closest(".mt"); if (!b || b.classList.contains("ok")) return;
+    const side = b.dataset.side, n = +b.dataset.n;
+    document.querySelectorAll(`.mt[data-side="${side}"]`).forEach(x => x.setAttribute("aria-pressed", x === b));
+    if (side === "l") { pickL = n; say(st.left[n].tg, st.left[n].sl, false, null); } else pickR = n;
+    if (pickL !== null && pickR !== null) {
+      const lb = document.querySelector(`.mt[data-side="l"][data-n="${pickL}"]`), rb = document.querySelector(`.mt[data-side="r"][data-n="${pickR}"]`);
+      if (st.left[pickL].tg === st.right[pickR].tg) { lb.classList.add("ok"); rb.classList.add("ok"); st.got++; grade(st.left[pickL], true); }
+      else { lb.classList.add("no"); rb.classList.add("no"); st.miss++; setTimeout(() => { lb.classList.remove("no"); rb.classList.remove("no"); }, 350); }
+      lb.setAttribute("aria-pressed", false); rb.setAttribute("aria-pressed", false); pickL = pickR = null;
+      if (st.got === st.left.length) { L.tries++; if (!st.miss) L.ok++; L.xp += 2; touch(); feedback(true, null, st.miss ? "All matched!" : "Perfect pairs!"); }
+    }
+  };
+}
+const CHEERS = ["Nice one!", "Spot on!", "Brilliant!", "Très bien !", "¡Muy bien!", "Lovely stuff!", "You've got it!"];
+function doCheck(st) {
+  if (st.answered) return; st.answered = true;
+  const it = st.it; let ok = false, extra = "", right = it ? it.tg : "";
+  if (st.k === "mcqEn") { ok = st.opts[sel] === it.en; right = it.en; }
+  else if (st.k === "mcqTg" || st.k === "listen") ok = st.opts[sel] === it.tg;
+  else if (st.k === "reply") { ok = st.opts[sel] === st.ans.tg; right = st.ans.tg; }
+  else if (st.k === "build") ok = bare(st.pickd.map(n => st.bank[n]).join(" ")) === bare(it.tg);
+  else if (st.k === "type") {
+    const v = $("#typer").value;
+    if (norm(v) === norm(it.tg)) ok = true;
+    else if (bare(v) === bare(it.tg)) { ok = true; extra = "Watch the accents: " + it.tg; }
+    else if (lev(bare(v), bare(it.tg)) <= Math.max(1, Math.floor(bare(it.tg).length / 12))) { ok = true; extra = "Tiny typo. It's: " + it.tg; }
+    $("#typer").disabled = true;
+  }
+  document.querySelectorAll("#rbody .opt").forEach((b, n) => { if (st.opts && (st.opts[n] === (st.k === "mcqEn" ? it.en : st.k === "reply" ? st.ans.tg : it.tg))) b.classList.add("ok"); else if (n === sel && !ok) b.classList.add("no"); });
+  L.tries++;
+  if (ok) { L.ok++; L.xp += 2; } else if (!st.re) { L.steps.push({ ...st, answered: false, re: true, opts: st.opts ? shuffle(st.opts) : undefined, bank: undefined }); }
+  if (it && !it.line) grade(it, ok);
+  touch();
+  feedback(ok, ok ? extra : right, null, st);
+}
+function feedback(ok, info, title, st) {
+  const tgLang = L.lang;
+  const showSay = !ok && st && st.k !== "mcqEn";
+  const enLine = (!ok && st && st.it && st.k !== "mcqEn") ? `<div class="en">${esc(st.it.en)}</div>` : (!ok && st && st.k === "reply" ? `<div class="en">${esc(st.ans.en)}</div>` : "");
+  setFoot(`<div class="fb"><div style="flex:1"><h3>${esc(title || (ok ? CHEERS[Math.floor(Math.random() * CHEERS.length)] : "Not quite"))}</h3>${info ? `<p>${ok ? "" : "Answer: "}<span lang="${tgLang}">${esc(info)}</span></p>${enLine}` : ""}</div>${showSay ? `<button class="spk sm" data-say="${esc(info)}" data-sl="${tgLang}" aria-label="Play answer">${svg("spk")}</button>` : ""}</div><button class="btn" id="nx">Continue</button>`, ok ? "ok" : "no");
+  if (!ok && showSay) say(info, tgLang, false, null);
+  $("#nx").onclick = () => { L.i++; renderStep(); }; setTimeout(() => $("#nx")?.focus(), 30);
+}
+function finish() {
+  L.done = true;
+  const acc = L.tries ? Math.round(100 * L.ok / L.tries) : 100, bonus = 10 + (acc === 100 ? 5 : 0);
+  const xp = L.xp + bonus; addXP(xp);
+  if (L.m) P().done[doneKey(L.m, L.key)] = true;
+  touch();
+  $("#prog").style.width = "100%";
+  const nx = nextLesson();
+  $("#rbody").innerHTML = `<div class="donebox"><h2>${acc >= 90 ? "Superb!" : acc >= 70 ? "Lesson done!" : "Done, and learning"}</h2><p class="sub">${esc(L.title)}</p><div class="kpis"><div><b>+${xp}</b><span>XP</span></div><div><b>${acc}%</b><span>accuracy</span></div><div><b>${liveStreak(P())}</b><span>day streak</span></div></div><p class="note">${(P().days[today()] || 0) >= P().goal ? "Daily goal hit. Poppy would be proud." : "Daily goal: " + (P().days[today()] || 0) + " of " + P().goal + " XP."}</p></div>`;
+  setFoot(nx && L.m ? `<div class="opt2" style="margin:0"><button class="btn alt" id="home">Back to the road</button><button class="btn hot" id="again">Next lesson</button></div>` : `<button class="btn" id="home">Back to the road</button>`);
+  $("#home").onclick = closeRun;
+  const a = $("#again"); if (a) a.onclick = () => { const n = nextLesson(); if (n) startLesson(n.m, n.l.key); };
+}
+document.addEventListener("keydown", e => {
+  if ($("#run").hidden || e.key !== "Enter" || e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+  const b = $("#nx") || $("#cont") || ($("#chk") && !$("#chk").disabled && $("#chk")); if (b && document.activeElement !== b) { e.preventDefault(); b.click(); }
+});
+
+/* ---------- practise ---------- */
+function renderPractise() {
+  const lang = LANG(), due = dueItems(lang), seen = seenItems(lang), weak = weakItems(lang).slice(0, 12);
+  const t = (id, ic, title, sub, n) => `<button class="tile" data-pr="${id}"><span class="ic">${svg(ic)}</span><div><b>${title}</b><span>${sub}</span></div>${n != null ? `<span class="n">${n}</span>` : ""}</button>`;
+  $("#pracTiles").innerHTML = seen.length < 3
+    ? `<p class="empty">Do a lesson or two on the Learn tab first, then your review phrases appear here.</p>`
+    : t("due", "spark", "Review what's due", due.length ? "Phrases ready for a refresh today" : "Nothing due. Here's a quick mix instead", due.length || null) +
+      t("listen", "spk", "Listening drill", "10 phrases, ears only", null) +
+      t("type", "hand", "Say it yourself", "Type 8 phrases from memory", null) +
+      t("weak", "star", "Tricky ones", "The phrases you've slipped on", weak.length || null) +
+      t("chat", "chat", "Role-play with Claude", "Practise a real conversation", null);
+  const cs = P().cards, strong = seen.filter(x => cs[cardKey(x)].b >= 3).length;
+  $("#pracStats").innerHTML = seen.length ? `<div class="duo" style="margin-bottom:30px"><h3>${LN[lang]} so far</h3><div class="drow"><span>Seen</span><div class="dbar"><i style="width:${100 * seen.length / (allItems(lang).length + CONTENT.flatMap(m => slangOf(m, lang)).length)}%"></i></div><span>${seen.length}</span></div><div class="drow me"><span>Solid</span><div class="dbar"><i style="width:${seen.length ? 100 * strong / seen.length : 0}%"></i></div><span>${strong}</span></div><p class="note">Solid means you've got it right a few times in a row. ${P().xp} XP in total.</p></div>` : "";
+}
+$("#pracTiles").addEventListener("click", e => {
+  const b = e.target.closest("[data-pr]"); if (!b) return; const lang = LANG(), id = b.dataset.pr;
+  if (id === "chat") return setTab("chat");
+  const seen = seenItems(lang);
+  if (id === "due") { const d = dueItems(lang); practiceRun("Review", quizSteps(d.length >= 4 ? d : seen, ["mcqTg", "listen", "mcqEn", "build", "type"], 12), lang); }
+  if (id === "listen") practiceRun("Listening drill", quizSteps(seen, ["listen"], 10), lang);
+  if (id === "type") practiceRun("Say it yourself", quizSteps(seen.filter(x => x.tg.length <= 40), ["type"], 8), lang);
+  if (id === "weak") { const w = weakItems(lang).slice(0, 12); practiceRun("Tricky ones", quizSteps(w.length >= 4 ? w : seen, ["mcqTg", "type", "listen", "build"], 12), lang); }
+});
+
+/* ---------- phrasebook ---------- */
+let pbFilter = "all";
+function renderPhrases() {
+  const lang = LANG(), q = bare($("#pbSearch").value || ""), st = P().star;
+  const mods = CONTENT;
+  $("#pbChips").innerHTML = [["all", "All"], ["star", "Starred"], ...mods.map(m => [m.id, m.n])].map(([k, n]) => `<button data-f="${k}" aria-pressed="${pbFilter === k}">${esc(n)}</button>`).join("");
+  let html = "";
+  for (const m of mods) {
+    if (pbFilter !== "all" && pbFilter !== "star" && pbFilter !== m.id) continue;
+    let its = [...itemsOf(m, lang), ...slangOf(m, lang)];
+    if (pbFilter === "star") its = its.filter(it => st[cardKey(it)]?.v);
+    if (q) its = its.filter(it => bare(it.tg).includes(q) || bare(it.en).includes(q));
+    if (!its.length) continue;
+    html += `<h3>${svg(m.ic)}${esc(m.n)} <small>${esc(m.place)}</small></h3>` + its.map(it => `<div class="prow">${spkBtn(it, "ib")}<div><div class="tg" lang="${esc(it.sl)}">${esc(it.tg)}</div><div class="en">${esc(it.en)}</div>${it.note || it.slang ? `<div class="nt">${esc(it.note || "Chat & slang")}</div>` : ""}</div><button class="ib${st[cardKey(it)]?.v ? " on" : ""}" data-star="${esc(cardKey(it))}" aria-label="Star" aria-pressed="${!!st[cardKey(it)]?.v}">${svg("starO")}</button></div>`).join("");
+  }
+  $("#pbList").innerHTML = html || `<p class="empty">${pbFilter === "star" ? "Tap the star on any phrase to keep it here." : "Nothing matches that."}</p>`;
+}
+$("#pbSearch").addEventListener("input", renderPhrases);
+$("#pbChips").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) { pbFilter = b.dataset.f; renderPhrases(); } });
+$("#pbList").addEventListener("click", e => { const b = e.target.closest("[data-star]"); if (!b) return; const k = b.dataset.star, cur = P().star[k]; P().star[k] = { v: !(cur && cur.v), t: Date.now() }; touch(); renderPhrases(); });
+
+/* ---------- role-play ---------- */
+let C = null;
+function chatScenarios() {
+  const lang = LANG(), out = [];
+  CONTENT.forEach(m => { if (m[lang]?.rp) out.push({ m, lang, rp: m[lang].rp }); });
+  MODS.filter(m => m.review === "fr" || m.review === "es").forEach(m => out.push({ m, lang: m.review, rp: m.rp }));
+  return out;
+}
+function renderChatList() {
+  $("#chatIntro").textContent = SAMPLE ? "Real conversations from the route. Claude plays the waiter, mechanic or vet, keeps it simple, and gently corrects you." : "The conversations from every module, to read and answer. (Live role-play with Claude is in the Claude version of the app.)";
+  $("#chatTiles").innerHTML = chatScenarios().map((s, n) => `<button class="tile" data-sc="${n}"><span class="ic">${svg(s.m.ic)}</span><div><b>${esc(s.rp.at)}</b><span>${esc(s.rp.goal)}</span></div><span class="flag ${s.lang}" style="margin-left:auto"></span></button>`).join("");
+}
+$("#chatTiles").addEventListener("click", e => { const b = e.target.closest("[data-sc]"); if (!b) return; const s = chatScenarios()[+b.dataset.sc]; startChat(s.m, s.lang); });
+function startChat(m, langIn) {
+  const lang = langIn || langOfMod(m), rp = m.rp || m[lang]?.rp;
+  if (!SAMPLE) { if (!m.review) startLesson(m, "cv"); else startLesson(m, "quiz"); return; }
+  C = { m, lang, rp, msgs: [], busy: false, done: false, showEn: false, sugs: [], err: "" };
+  L = null; $("#runTitle").textContent = rp.at; $("#progWrap").hidden = true;
+  $("#run").hidden = false; document.body.style.overflow = "hidden";
+  drawChat(); ask();
+}
+function drawChat() {
+  const body = $("#rbody");
+  body.innerHTML = `<div class="ask">${esc(C.rp.goal)}</div>` + C.msgs.map(x => x.who === "ai"
+    ? `<div class="bub t"><button class="mini" data-say="${esc(x.text)}" data-sl="${C.lang}" aria-label="Play">${svg("spk")}</button><div lang="${C.lang}">${esc(x.text)}${C.showEn && x.en ? `<span class="en">${esc(x.en)}</span>` : ""}</div></div>`
+    : `<div class="bub y"><div lang="${C.lang}">${esc(x.text)}</div></div>${x.fix ? `<div class="fix">${esc(x.fix)}</div>` : ""}`).join("") +
+    (C.busy ? `<div class="bub t"><span class="dots"><i></i><i></i><i></i></span></div>` : "") +
+    (C.err ? `<p class="note">${esc(C.err)} <button class="tag" id="retry">Try again</button></p>` : "") +
+    (C.done ? `<div class="donebox" style="padding:16px 0"><h2 style="font-size:30px">Nice chat!</h2><p class="sub">+15 XP. Try it again any time, it'll go differently.</p></div>` : "");
+  body.scrollTop = 1e6;
+  const r = $("#retry"); if (r) r.onclick = () => { C.err = ""; ask(); };
+  renderChatFoot();
+}
+function renderChatFoot() {
+  if (C.done) { setFoot(`<div class="opt2" style="margin:0"><button class="btn alt" id="again2">Go again</button><button class="btn" id="home2">Finish</button></div>`); $("#home2").onclick = closeRun; $("#again2").onclick = () => startChat(C.m, C.lang); return; }
+  setFoot(`<div class="sugs" id="sugs">${C.sugs.map((s, n) => `<button data-sg="${n}" lang="${C.lang}">${esc(s.text)}${C.showEn && s.en ? `<small>${esc(s.en)}</small>` : ""}</button>`).join("")}<button id="enC" aria-pressed="${C.showEn}">${C.showEn ? "Hide English" : "Show English"}</button></div><form class="sendrow" id="sendF"><input id="msg" lang="${C.lang}" autocomplete="off" autocapitalize="sentences" placeholder="Reply in ${LN[C.lang]}…" ${C.busy ? "disabled" : ""}><button class="btn" ${C.busy ? "disabled" : ""} aria-label="Send">${svg("send")}</button></form>`);
+  $("#sugs").onclick = e => { const b = e.target.closest("[data-sg]"); if (b) { $("#msg").value = C.sugs[+b.dataset.sg].text; $("#msg").focus(); } if (e.target.closest("#enC")) { C.showEn = !C.showEn; drawChat(); } };
+  $("#sendF").onsubmit = e => { e.preventDefault(); const v = $("#msg").value.trim(); if (!v || C.busy) return; C.msgs.push({ who: "me", text: v }); addXP(2); touch(); ask(); };
+}
+function chatPrompt() {
+  const name = NAMES[S.cur], variety = C.lang === "fr" ? "French as spoken in France" : "Spanish as spoken in Spain (use vosotros, coche, vale)";
+  const tr = C.msgs.map(x => (x.who === "ai" ? "You (in character): " : "Learner: ") + x.text).join("\n");
+  return `You are helping a British beginner practise ${LN[C.lang]} through a role-play. The learner is ${name}, on a road trip by car from England through France to Spain with their ${SPOUSE[S.cur]} and their dog Poppy, a shy three-year-old cavapoo.
+
+Scene: ${C.rp.at}.
+You play: ${C.rp.role}.
+The learner's goal: ${C.rp.goal}
+
+Rules:
+- Stay in character. Reply only as your character, in ${variety}: one or two short, simple sentences a beginner (A1 to A2) can follow. Friendly, natural, everyday words.
+- If the learner writes in English or seems stuck, help them gently, in character and in simple ${LN[C.lang]}, then carry on.
+- "correction": if the learner's last message had a real mistake, a short, kind note in English giving the corrected ${LN[C.lang]}. Otherwise "". Ignore missing accents, capitals and punctuation.
+- "suggestions": three short things the learner could say next, in ${LN[C.lang]}, each with an English translation.
+- After about six to eight exchanges, or once the goal is done, wrap up warmly and set "done" to true.
+- Keep it light and kind. Nothing upsetting.
+
+Reply with JSON only, in exactly this shape:
+{"reply": "...", "reply_en": "...", "correction": "", "suggestions": [{"text": "...", "en": "..."}], "done": false}
+
+Conversation so far:
+${tr || "(nothing yet: open the scene with your first line)"}`;
+}
+async function ask() {
+  C.busy = true; C.err = ""; drawChat();
+  const mine = C;
+  try {
+    let v = await SAMPLE.json(chatPrompt(), { modelTier: "default", cache: false });
+    if (typeof v === "string") { try { v = JSON.parse(v); } catch (e) { v = { reply: v }; } }
+    if (C !== mine) return;
+    const last = [...C.msgs].reverse().find(x => x.who === "me"); if (last && v.correction) last.fix = String(v.correction);
+    C.msgs.push({ who: "ai", text: String(v.reply || "…"), en: String(v.reply_en || "") });
+    C.sugs = Array.isArray(v.suggestions) ? v.suggestions.slice(0, 3).map(s => ({ text: String(s.text || s), en: String(s.en || "") })) : [];
+    C.busy = false;
+    if (v.done) { C.done = true; addXP(15); touch(); }
+    drawChat(); say(C.msgs[C.msgs.length - 1].text, C.lang, false, null);
+  } catch (e) {
+    if (C !== mine) return;
+    C.busy = false;
+    if (e && e.code === "not_granted") { SAMPLE = null; C.err = "Live chats are switched off here."; }
+    else if (e && e.code === "rate_limited") C.err = "Claude needs a breather. Give it a minute.";
+    else C.err = "That didn't come through.";
+    drawChat();
+  }
+}
+
+/* ---------- sync between phones ---------- */
+let DB = null; const ready = {}, writing = {}, dirty = {}, timers = {};
+function mergeP(a, b) {
+  if (!b) return a; if (!a) return b;
+  const o = { ...a };
+  o.xp = Math.max(a.xp || 0, b.xp || 0);
+  o.done = { ...b.done, ...a.done };
+  o.days = { ...a.days }; for (const [k, v] of Object.entries(b.days || {})) o.days[k] = Math.max(o.days[k] || 0, v);
+  o.cards = { ...a.cards }; for (const [k, v] of Object.entries(b.cards || {})) if (!o.cards[k] || (v.t || 0) > (o.cards[k].t || 0)) o.cards[k] = v;
+  o.star = { ...a.star }; for (const [k, v] of Object.entries(b.star || {})) if (!o.star[k] || (v.t || 0) > (o.star[k].t || 0)) o.star[k] = v;
+  const later = (b.last || "") > (a.last || "") || ((b.last || "") === (a.last || "") && (b.streak || 0) > (a.streak || 0));
+  if (later) { o.last = b.last; o.streak = b.streak; }
+  if ((b.u || 0) > (a.u || 0)) { o.lang = b.lang || a.lang; o.goal = b.goal || a.goal; o.u = b.u; }
+  return o;
+}
+function queueSync(id) { if (!DB || !ready[id]) return; clearTimeout(timers[id]); timers[id] = setTimeout(() => writeDoc(id), 1200); }
+function writeDoc(id) {
+  if (writing[id]) { dirty[id] = true; return; }
+  writing[id] = true;
+  Promise.resolve(DB.doc("progress/" + id).set(JSON.parse(JSON.stringify(S.p[id])))).catch(() => {}).finally(() => { writing[id] = false; if (dirty[id]) { dirty[id] = false; writeDoc(id); } });
+}
+function liveRefresh() {
+  if (!$("#run").hidden) { renderTop(); return; }
+  if (tab === "phrases" && document.activeElement === $("#pbSearch")) return;
+  render();
+}
+window.claude?.use?.("db").then(db => {
+  if (!db) return; DB = db;
+  ["tommy", "suse"].forEach(id => {
+    try {
+      db.doc("progress/" + id).onSnapshot(snap => {
+        if (snap.exists) { S.p[id] = mergeP(S.p[id], snap.data()); saveLocal(); }
+        if (!snap.metadata || !snap.metadata.fromCache) { const first = !ready[id]; ready[id] = true; if (first) queueSync(id); }
+        liveRefresh();
+      }, () => {});
+    } catch (e) {}
+  });
+}).catch(() => {});
+window.claude?.use?.("tts").then(t => { if (t) TTS = t; }).catch(() => {});
+window.claude?.use?.("sample").then(s => { if (s) { SAMPLE = s; if (tab === "chat") renderChatList(); } }).catch(() => {});
+
+/* ---------- boot ---------- */
+const h = window.claude?.hot;
+h?.snapshot?.(() => ({ tab, cur: S.cur }));
+function start(d) {
+  if (d && d.cur) S.cur = d.cur; setTab(d && d.tab || "learn");
+  if (!S.picked) {
+    openSheet(`<h2>Who's using this phone?</h2><p>Each of you gets your own progress. You can switch later by tapping the name at the top.</p><div class="opt2"><button data-me="tommy">Tommy</button><button data-me="suse">Suse</button></div>`);
+    $("#sheet").onclick = e => { const b = e.target.closest("[data-me]"); if (!b) return; S.cur = b.dataset.me; S.picked = true; saveLocal(); closeSheet(); render(); };
+  }
+}
+if (!window.claude && "serviceWorker" in navigator && location.protocol === "https:") { try { navigator.serviceWorker.register("sw.js"); } catch (e) {} }
+h?.ready ? h.ready(start) : start(h?.data ?? {});
+addEventListener("claude:export", e => e.detail?.setRows?.("#pbList", allItems(LANG()).map(it => ({ Phrase: it.tg, English: it.en }))));
+}
+</script>
+</body>
+</html>
